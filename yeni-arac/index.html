@@ -159,6 +159,13 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--mu) 78%,t
 .audit-panel .audit-status{font-size:12px;color:var(--mu);margin-top:7px}
 .audit-btn{border-color:color-mix(in srgb,var(--ok) 48%,var(--bd));color:var(--ok)}
 .audit-btn:disabled{opacity:.6;cursor:wait}
+.audit-fix-panel{display:none;margin-top:10px;padding:11px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--bd));border-radius:12px;background:color-mix(in srgb,var(--ac) 5%,var(--card))}
+.audit-fix-panel.open{display:block}
+.audit-fix-panel .fix-title{font-size:13px;font-weight:750;color:var(--ac);margin-bottom:7px}
+.audit-fix-panel pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:13px/1.55 ui-monospace,Menlo,monospace;max-height:520px;overflow:auto}
+.audit-fix-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.audit-fix-status{font-size:12px;color:var(--mu);margin-top:7px}
+.audit-fix-panel button:disabled{opacity:.6;cursor:wait}
 #v2,#v3{padding-bottom:24px}
 @media(min-width:760px){
   main{padding-left:24px;padding-right:24px}
@@ -1048,28 +1055,80 @@ function card(item,inHist){
     if(inHist&&st.hf===4)renderHist();
   };
   var auditBtn=null,auditPanel=null,auditPre=null,auditStatus=null;
+  var auditImages=[],auditReportText="",auditFixBtn=null,auditFixPanel=null,auditFixPre=null,auditFixStatus=null,auditApplyBtn=null,auditDiscardBtn=null,auditUndoBtn=null,pendingSmartFix="";
   if(item.mo===1&&typeof item.refText==="string"&&item.refText.trim()){
     auditBtn=mk("button","btn audit-btn","🔎 Referansa sadakati denetle");
     auditPanel=mk("div","audit-panel");
     auditPanel.appendChild(mk("div","audit-title","REFERANS SADAKAT RAPORU"));
     auditPre=mk("pre");auditPanel.appendChild(auditPre);
     auditStatus=mk("div","audit-status");auditPanel.appendChild(auditStatus);
+
+    auditFixBtn=mk("button","btn ac","✨ Akıllı Düzelt");auditFixBtn.style.marginTop="10px";auditFixBtn.style.display="none";
+    auditPanel.appendChild(auditFixBtn);
+    auditFixPanel=mk("div","audit-fix-panel");
+    auditFixPanel.appendChild(mk("div","fix-title","DÜZELTİLMİŞ PROMPT ÖNİZLEMESİ"));
+    auditFixPre=mk("pre");auditFixPanel.appendChild(auditFixPre);
+    auditFixStatus=mk("div","audit-fix-status");auditFixPanel.appendChild(auditFixStatus);
+    var fixActions=mk("div","audit-fix-actions");
+    auditApplyBtn=mk("button","btn ac","Düzeltmeyi uygula");
+    auditDiscardBtn=mk("button","btn","Vazgeç");
+    auditUndoBtn=mk("button","btn","Orijinal prompta dön");
+    auditUndoBtn.style.display=item.smartFixOriginal?"":"none";
+    fixActions.appendChild(auditApplyBtn);fixActions.appendChild(auditDiscardBtn);fixActions.appendChild(auditUndoBtn);
+    auditFixPanel.appendChild(fixActions);auditPanel.appendChild(auditFixPanel);
+
     auditBtn.onclick=async function(){
       if(needKey()){auditPanel.className="audit-panel open";auditStatus.textContent=NOKEY;return}
       auditBtn.disabled=true;auditBtn.textContent="Denetleniyor…";
       auditPanel.className="audit-panel open";auditPre.textContent="";auditStatus.textContent="Referans ve video promptu karşılaştırılıyor…";
+      auditFixBtn.style.display="none";auditFixPanel.className="audit-fix-panel";auditReportText="";pendingSmartFix="";auditApplyBtn.disabled=true;auditDiscardBtn.disabled=true;
       try{
-        var imgs=[];
+        auditImages=[];
         if(item.auditRefKey){
-          imgs=auditRefMemory[item.auditRefKey]||await loadAuditRefImages(item.auditRefKey);
-          if(imgs.length)auditRefMemory[item.auditRefKey]=imgs;
+          auditImages=auditRefMemory[item.auditRefKey]||await loadAuditRefImages(item.auditRefKey);
+          if(auditImages.length)auditRefMemory[item.auditRefKey]=auditImages;
         }
         var auditPrompt="You are a strict but fair visual-reference fidelity auditor for video-generation prompts. Write the report in Turkish. Compare the supplied reference image(s), written reference notes, user-requested action, and generated video prompt.\n\nRULES:\n- Treat attached images as primary evidence for visible appearance, identity, clothing, subject/object count, positions, setting, lighting, palette, framing and visual style.\n- Treat written reference notes as additional explicit constraints.\n- Do NOT mark an action requested by the user as a fidelity error merely because that action is not visible in the still image. Separate requested motion from source-image facts.\n- Do NOT invent visual facts. If a detail cannot be confirmed, call it unverifiable or an unsupported addition, not a definite contradiction.\n- Distinguish genuine contradictions from harmless cinematic embellishments. Flag lens, film grain, color grade, camera movement, weather, props, sounds or secondary actions that are not grounded in the reference or user instruction.\n- Check every subject and important object individually, including positions and relationships.\n- If no image is attached, clearly state this is a text-only audit and do not claim visual verification.\n- Give a score from 0 to 10 for fidelity to the reference, excluding user-requested motion from the penalty.\n\nUSER IDEA / REQUESTED MOTION:\n"+(item.idea||"(not provided)")+"\n\nWRITTEN REFERENCE NOTES:\n"+item.refText+"\n\nGENERATED VIDEO PROMPT:\n"+item.text+"\n\nOUTPUT THESE SECTIONS:\nOVERALL FIDELITY: X/10\nPRESERVED DETAILS: (bullet points)\nCONTRADICTIONS: (bullet points; write 'None found' if none)\nUNSUPPORTED ADDITIONS: (bullet points; explain why each is unsupported)\nUSER-REQUESTED MOTION: (confirm whether it is represented correctly)\nRECOMMENDED CORRECTIONS: (specific edits only; do not rewrite the full prompt unless necessary)";
-        var report=(await llm(auditPrompt,imgs.length?imgs:null,imgs.length>0)).trim();
-        auditPre.textContent=report;
-        auditStatus.textContent=imgs.length?"Görsel ve yazılı referanslar birlikte denetlendi.":"Yalnızca yazılı referanslar denetlendi; görsel doğrulama yapılmadı.";
+        auditReportText=(await llm(auditPrompt,auditImages.length?auditImages:null,auditImages.length>0)).trim();
+        auditPre.textContent=auditReportText;
+        auditStatus.textContent=auditImages.length?"Görsel ve yazılı referanslar birlikte denetlendi.":"Yalnızca yazılı referanslar denetlendi; görsel doğrulama yapılmadı.";
+        auditFixBtn.style.display="inline-flex";
       }catch(e){auditStatus.textContent="Denetim başarısız: "+e.message}
       finally{auditBtn.disabled=false;auditBtn.textContent="🔎 Yeniden denetle"}
+    };
+
+    auditFixBtn.onclick=async function(){
+      if(!auditReportText){auditFixStatus.textContent="Önce referans sadakati denetimini çalıştır.";auditFixPanel.className="audit-fix-panel open";return}
+      if(needKey()){auditFixStatus.textContent=NOKEY;auditFixPanel.className="audit-fix-panel open";return}
+      auditFixBtn.disabled=true;auditFixBtn.textContent="Düzeltiliyor…";
+      auditFixPanel.className="audit-fix-panel open";auditFixPre.textContent="";auditFixStatus.textContent="Rapor uygulanıyor; mevcut prompt henüz değiştirilmiyor…";
+      pendingSmartFix="";auditApplyBtn.disabled=true;auditDiscardBtn.disabled=true;
+      try{
+        if(!auditImages.length&&item.auditRefKey){auditImages=auditRefMemory[item.auditRefKey]||await loadAuditRefImages(item.auditRefKey)}
+        var smartPrompt="You are an expert editor of structured video-generation prompts. Revise the original prompt by applying only the valid, evidence-supported corrections in the fidelity audit. Treat the audit as advisory: do not follow a recommendation if it conflicts with the user's idea or written reference notes.\n\nSTRICT RULES:\n- Preserve the original prompt's language, format, section names, labels, subject IDs, shot numbering, timing, speaker IDs, dialogue tags, duration, and overall structure.\n- Preserve every accurate visual detail and all user-requested actions. Do not remove a requested action just because it is not visible in a still reference.\n- Correct only definite contradictions and clearly unsupported additions that are unnecessary. Do not replace unknown details with invented facts.\n- Do not add new props, characters, actions, camera moves, sounds, color grades, lens effects, or stylistic treatments unless supported by the reference or explicitly requested.\n- Keep the prompt fully usable for video generation. Do not include the audit report, explanations, markdown fences, or a change log.\n- If the report contains no meaningful correction, return the original prompt unchanged.\n- Output the complete revised prompt only.\n\nUSER IDEA / REQUESTED MOTION:\n"+(item.idea||"(not provided)")+"\n\nWRITTEN REFERENCE NOTES:\n"+item.refText+"\n\nFIDELITY AUDIT REPORT:\n"+auditReportText+"\n\nORIGINAL VIDEO PROMPT:\n"+item.text;
+        var revised=(await llm(smartPrompt,auditImages.length?auditImages:null,auditImages.length>0)).trim();
+        revised=revised.replace(/^```(?:[a-zA-Z0-9_-]+)?\s*/,"" ).replace(/\s*```$/,"" ).trim();
+        if(!revised)throw new Error("Model boş bir düzeltme döndürdü.");
+        pendingSmartFix=revised;auditFixPre.textContent=revised;
+        auditFixStatus.textContent="Önizleme hazır. Onaylamadan mevcut prompt değiştirilmez.";
+        auditApplyBtn.disabled=false;auditDiscardBtn.disabled=false;
+      }catch(e){pendingSmartFix="";auditApplyBtn.disabled=true;auditDiscardBtn.disabled=false;auditFixStatus.textContent="Akıllı düzeltme başarısız: "+e.message}
+      finally{auditFixBtn.disabled=false;auditFixBtn.textContent="✨ Yeniden Akıllı Düzelt"}
+    };
+    auditApplyBtn.onclick=function(){
+      if(!pendingSmartFix)return;
+      if(!item.smartFixOriginal)item.smartFixOriginal=item.text;
+      item.text=pendingSmartFix;pre.textContent=item.text;
+      for(var i=0;i<hist.length;i++){if(hist[i].id===item.id){hist[i].text=item.text;hist[i].smartFixOriginal=item.smartFixOriginal}}
+      saveH();showL();auditFixStatus.textContent="Düzeltme uygulandı ve geçmişe kaydedildi. İstersen orijinal prompta dönebilirsin.";
+      auditApplyBtn.disabled=true;auditUndoBtn.style.display="";pendingSmartFix="";
+    };
+    auditDiscardBtn.onclick=function(){pendingSmartFix="";auditFixPanel.className="audit-fix-panel";auditFixStatus.textContent="Önizleme iptal edildi; prompt değiştirilmedi.";auditApplyBtn.disabled=false;auditDiscardBtn.disabled=false};
+    auditUndoBtn.onclick=function(){
+      if(!item.smartFixOriginal)return;
+      item.text=item.smartFixOriginal;delete item.smartFixOriginal;pre.textContent=item.text;
+      for(var i=0;i<hist.length;i++){if(hist[i].id===item.id){hist[i].text=item.text;delete hist[i].smartFixOriginal}}
+      saveH();showL();auditUndoBtn.style.display="none";auditFixStatus.textContent="Orijinal prompt geri yüklendi.";auditApplyBtn.disabled=false;
     };
   }
   var nx=mk("button","btn","Sonraki sahne");
