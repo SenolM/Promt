@@ -2,10 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Prompt Üretici V3 Beta</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
+<title>Prompt Üretici</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VideoPrompt">
@@ -15,7 +12,7 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
-main{max-width:900px;margin:0 auto;padding:20px clamp(14px,3vw,28px) 36px}
+main{max-width:640px;margin:0 auto;padding:16px}
 h1{font-size:22px;margin:4px 0 12px}
 h1 small{font-size:13px;color:var(--mu);font-weight:400;margin-left:6px}
 .tabs{display:flex;gap:8px;margin-bottom:6px}
@@ -48,17 +45,13 @@ textarea.sm{min-height:60px}
 .edit.open{display:block}
 .edit .row{margin-bottom:8px}
 .msg{color:var(--mu);margin-top:14px;font-size:14px;word-wrap:break-word}
+.fidelity-report{margin-top:12px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:color-mix(in srgb,var(--card) 88%,var(--ac) 12%)}
+.fidelity-report pre{white-space:pre-wrap;word-break:break-word;font:13px/1.55 ui-monospace,Menlo,monospace;margin:8px 0 0}
 .hid{position:fixed;top:-9999px;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
 #styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;max-height:280px;overflow-y:auto;padding:2px}
 #styles .chip{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:46px;padding:8px 6px;font-size:12.5px;line-height:1.25;border-radius:12px;white-space:normal;word-break:break-word}
-#cams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:360px;overflow-y:auto;padding:3px;align-items:stretch}
-#cams .camg{grid-column:1/-1;margin:8px 0 0;padding:7px 9px;border-bottom:1px solid var(--bd);background:color-mix(in srgb,var(--card) 78%,transparent);border-radius:8px}
-#cams .chip{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;min-height:44px;padding:8px 7px;font-size:12.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;border-radius:12px}
+#cams{max-height:320px;overflow-y:auto;padding:2px}
 #camq{margin-top:4px}
-#qrefs{margin-top:14px;padding:12px;border:1px solid var(--bd);border-radius:12px;background:color-mix(in srgb,var(--card) 78%,transparent)}
-#qrefs .lb:first-child{margin-top:0}
-.ref-hint{font-size:12px;color:var(--mu);margin-top:6px}
-@media(max-width:520px){#cams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#cams .chip{font-size:12px;min-height:42px} }
 .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 .thumb{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:var(--card)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
@@ -88,114 +81,12 @@ body{background-attachment:scroll}
 body::after{display:none}
 .tabs{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
 #styles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));max-height:240px}
-#cams{max-height:300px}
 }
-
-/* V2.2 visual refresh + V2.3 selection help for styles and camera moves. */
-:root{--glow:color-mix(in srgb,var(--ac) 26%,transparent);--surface2:color-mix(in srgb,var(--card) 84%,var(--ac) 5%)}
-body{
-  background:
-    radial-gradient(900px 520px at 92% -8%,color-mix(in srgb,var(--ac3) 19%,transparent),transparent 65%),
-    radial-gradient(780px 520px at -8% 22%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 62%),
-    radial-gradient(650px 420px at 70% 88%,color-mix(in srgb,var(--ok) 7%,transparent),transparent 68%),
-    var(--bg);
-}
-main{max-width:780px;padding:20px 18px 34px}
-h1{font-size:clamp(23px,3vw,29px);letter-spacing:-.035em;margin:8px 0 14px}
-h1::before{width:11px;height:11px;background:linear-gradient(135deg,var(--ac3),var(--ac));box-shadow:0 0 18px var(--glow)}
-h1 small{display:inline-block;padding:4px 9px;border:1px solid var(--bd);border-radius:999px;background:var(--surface2);font-size:11px;letter-spacing:.02em;vertical-align:middle}
-.tabs{gap:9px;padding:10px 0 12px;background:color-mix(in srgb,var(--bg) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--bd) 75%,transparent)}
-.tab{min-height:44px;border-radius:13px;background:linear-gradient(145deg,var(--surface2),var(--card));font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
-.tab.on{background:linear-gradient(125deg,var(--ac),color-mix(in srgb,var(--ac) 60%,var(--ac3)));color:#fff;border-color:transparent;box-shadow:0 7px 22px var(--glow),inset 0 1px 0 rgba(255,255,255,.2)}
-.lb{position:relative;margin:21px 0 9px;padding:7px 10px 7px 12px;border-left:3px solid var(--ac);border-radius:0 9px 9px 0;background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 11%,transparent),transparent 82%);color:var(--tx);font-size:12px;font-weight:750;letter-spacing:.045em}
-label,.lb{line-height:1.35}
-label{color:color-mix(in srgb,var(--tx) 82%,var(--mu));font-weight:650;margin:16px 0 7px}
-textarea,input[type=text],input[type=password]{border-color:color-mix(in srgb,var(--bd) 82%,var(--ac) 18%);background:linear-gradient(145deg,var(--surface2),var(--card));box-shadow:inset 0 1px 2px rgba(0,0,0,.10);transition:border-color .18s,box-shadow .18s,background .18s}
-textarea:focus,input[type=text]:focus,input[type=password]:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--glow),inset 0 1px 2px rgba(0,0,0,.08);outline:0}
-textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--mu) 78%,transparent)}
-.row{gap:8px}
-.chip{border-color:color-mix(in srgb,var(--bd) 72%,var(--ac) 28%);background:linear-gradient(145deg,var(--surface2),var(--card));box-shadow:inset 0 1px 0 rgba(255,255,255,.035);font-weight:560}
-.chip.on{background:linear-gradient(130deg,var(--ac),color-mix(in srgb,var(--ac) 58%,var(--ac3)));color:#fff;border-color:transparent;box-shadow:0 5px 16px var(--glow),inset 0 1px 0 rgba(255,255,255,.18)}
-.chip.exp{border-color:color-mix(in srgb,var(--wn) 72%,var(--bd));color:var(--wn)}
-.chip.exp.on{background:linear-gradient(130deg,var(--wn),#f97316);color:#241605}
-.chip.k{border-color:color-mix(in srgb,var(--ac3) 68%,var(--bd));color:var(--ac3)}
-.chip.k.on{background:linear-gradient(130deg,var(--ac3),#8b5cf6);color:#fff}
-#provs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#provs .provider-chip{position:relative;min-height:44px;padding:10px 12px 10px 18px;text-align:left;border-radius:12px;overflow:hidden}
-#provs .provider-chip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--provider-accent);box-shadow:0 0 12px color-mix(in srgb,var(--provider-accent) 60%,transparent)}
-#provs .provider-chip.on{background:linear-gradient(120deg,color-mix(in srgb,var(--provider-accent) 24%,var(--card)),var(--card));border-color:var(--provider-accent);color:var(--tx);box-shadow:0 0 0 1px color-mix(in srgb,var(--provider-accent) 22%,transparent),0 7px 18px color-mix(in srgb,var(--provider-accent) 12%,transparent)}
-#themes{gap:9px}
-#themes .theme-chip{position:relative;padding:9px 13px 9px 31px;border-radius:999px}
-#themes .theme-chip::before{content:"";position:absolute;left:11px;top:50%;width:11px;height:11px;transform:translateY(-50%);border-radius:50%;background:var(--theme-swatch);box-shadow:0 0 0 3px color-mix(in srgb,var(--theme-swatch) 18%,transparent),0 0 12px color-mix(in srgb,var(--theme-swatch) 35%,transparent)}
-#themes .theme-chip.on{border-color:var(--theme-swatch);background:linear-gradient(120deg,color-mix(in srgb,var(--theme-swatch) 19%,var(--card)),var(--card));color:var(--tx);box-shadow:0 0 0 1px color-mix(in srgb,var(--theme-swatch) 20%,transparent)}
-#styles{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;max-height:320px;padding:4px}
-#styles .chip{min-height:52px;border-radius:13px;background:linear-gradient(145deg,var(--surface2),var(--card));font-weight:620}
-#styles .chip.on{background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 48%,var(--ac3)));box-shadow:0 6px 18px var(--glow)}
-#cams{gap:8px;max-height:410px;padding:5px}
-#cams .camg{padding:8px 11px;border:0;border-left:3px solid var(--ac3);background:linear-gradient(90deg,color-mix(in srgb,var(--ac3) 10%,var(--card)),var(--surface2));color:var(--tx);font-weight:750;letter-spacing:.045em}
-#cams .camg:nth-of-type(4n+2){border-left-color:var(--ac)}
-#cams .camg:nth-of-type(4n+3){border-left-color:var(--ok)}
-#cams .camg:nth-of-type(4n){border-left-color:var(--wn)}
-#cams .chip{min-height:46px;border-radius:12px;background:linear-gradient(145deg,var(--surface2),var(--card))}
-#camq{margin-top:7px}
-#qrefs{border-color:color-mix(in srgb,var(--ac3) 28%,var(--bd));background:linear-gradient(145deg,color-mix(in srgb,var(--ac3) 5%,var(--card)),var(--surface2));box-shadow:0 8px 24px rgba(0,0,0,.09)}
-#rfw,#iw,#qw{margin-top:16px;padding:10px 13px 14px;border:1px solid color-mix(in srgb,var(--ac) 22%,var(--bd));border-radius:15px;background:linear-gradient(145deg,color-mix(in srgb,var(--ac) 5%,var(--card)),var(--surface2));box-shadow:0 8px 22px rgba(0,0,0,.07)}
-#rfw .lb:first-child,#iw .lb:first-child,#qw .lb:first-child{margin-top:8px}
-.card{border-radius:17px;border-color:color-mix(in srgb,var(--bd) 75%,var(--ac) 25%);background:linear-gradient(145deg,var(--surface2),var(--card) 72%);box-shadow:0 12px 30px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.035)}
-.card b{color:var(--ac);letter-spacing:.035em}
-.card pre{font-size:13.5px;line-height:1.58}
-.btn{border-color:color-mix(in srgb,var(--bd) 70%,var(--ac) 30%);background:color-mix(in srgb,var(--card) 85%,var(--ac) 5%);font-weight:600}
-.btn.ac{background:linear-gradient(125deg,var(--ac),color-mix(in srgb,var(--ac) 55%,var(--ac3)));color:#fff;border-color:transparent;box-shadow:0 5px 16px var(--glow)}
-.go{min-height:52px;border-radius:15px;background:linear-gradient(120deg,var(--mode),color-mix(in srgb,var(--mode) 56%,var(--ac3)),var(--ac3));color:#fff;letter-spacing:.01em;box-shadow:0 9px 26px color-mix(in srgb,var(--mode) 26%,transparent),inset 0 1px 0 rgba(255,255,255,.19)}
-.go:disabled{filter:saturate(.6)}
-.msg{padding:7px 10px;border-radius:9px;background:color-mix(in srgb,var(--card) 80%,transparent)}
-.msg.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--card))}
-.msg.err{color:var(--dgr);background:color-mix(in srgb,var(--dgr) 9%,var(--card))}
-.thumb{border-color:color-mix(in srgb,var(--ac) 40%,var(--bd));box-shadow:0 6px 18px rgba(0,0,0,.18)}
-#v2,#v3{padding-bottom:24px}
-@media(min-width:760px){
-  main{padding-left:24px;padding-right:24px}
-  #modes,#kinds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #modes .chip,#kinds .chip{min-height:44px}
-  #counts,#durs,#shots,#qar,#qdur,#qfr,#qrf,#refmodes{gap:10px}
-  #styles{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
-}
-
-/* Seçilen stil ve kamera hareketi için açıklama alanları */
-.help-panel{margin:9px 2px 12px;padding:11px 13px;border:1px solid color-mix(in srgb,var(--ac) 34%,var(--bd));border-left:4px solid var(--ac3);border-radius:13px;background:linear-gradient(120deg,color-mix(in srgb,var(--ac) 9%,var(--card)),color-mix(in srgb,var(--ac3) 6%,var(--surface2)));box-shadow:0 7px 20px rgba(0,0,0,.10);}
-.help-panel .help-head{display:flex;align-items:center;gap:7px;margin:0 0 4px;color:var(--tx);font-size:13px;font-weight:750;letter-spacing:.01em;}
-.help-panel .help-head::before{content:"ⓘ";display:inline-grid;place-items:center;flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--ac) 24%,var(--card));color:var(--ac);font-size:13px;}
-.help-panel .help-text{font-size:13px;line-height:1.5;color:var(--tx);}
-.help-panel .help-extra{margin-top:6px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--bd) 75%,transparent);font-size:12px;line-height:1.45;color:var(--mu);}
-#styleInfo{border-left-color:var(--ac3)}
-#camnote{border-left-color:var(--ok);background:linear-gradient(120deg,color-mix(in srgb,var(--ok) 7%,var(--card)),color-mix(in srgb,var(--ac) 6%,var(--surface2)));}
-#camnote .help-head::before{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
-#camnote .cam-warning{display:block;margin-top:6px;color:var(--wn);font-size:12px;line-height:1.4;}
-@media(max-width:520px){
- .help-panel{margin:8px 1px 11px;padding:10px 11px;border-radius:12px;}
- .help-panel .help-text{font-size:12.5px;}
- .help-panel .help-extra{font-size:11.5px;}
- #styles{max-height:260px;}
- #cams{max-height:290px;}
-}
-
-@media(max-width:520px){
-  main{padding:14px 12px 28px}
-  h1{font-size:22px}
-  h1 small{display:table;margin:7px 0 0 20px}
-  #provs{grid-template-columns:1fr 1fr;gap:7px}
-  #provs .provider-chip{font-size:13px;padding-left:15px}
-  #styles{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-  #styles .chip{font-size:11.5px;min-height:48px}
-  #cams{max-height:330px}
-  .card{padding:12px}
-}
-
 </style>
 </head>
 <body>
 <main>
-<h1>Prompt Üretici <small>V3 Beta · görsel · video · kuyruk</small></h1>
+<h1>Prompt Üretici<small>görsel · video · kuyruk</small></h1>
 <div class="tabs"><button class="tab on" id="t1">Üret</button><button class="tab" id="t2">Geçmiş (0)</button><button class="tab" id="t3">Ayarlar</button></div>
 
 <section id="v1">
@@ -232,13 +123,6 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--mu) 78%,t
 <div class="lb">Referans rolü (Krea 2 “Inject Reference Images”)</div><div class="row" id="qrf"></div>
 <div class="lb">Kare oranı</div><div class="row" id="qar"></div>
 </div>
-<div id="qrefs">
-<div class="lb">Kuyruk referans görselleri (opsiyonel, en fazla 3)</div>
-<div class="row"><button class="btn" id="qpick" type="button">Görsel ekle</button></div>
-<input type="file" id="qfile" accept="image/*" class="hid" multiple>
-<div id="qrefbox" style="display:none"><div id="qthumbs" class="thumbs"></div><div class="row" style="margin-top:8px"><button class="btn" id="qrm" type="button">Tümünü kaldır</button></div><div class="ref-hint">Görseller seçtiğin sırayla modele gönderilir. İlk görsel, seçtiğin referans rolüne göre yorumlanır.</div></div>
-<div class="msg" id="qrefmsg" style="margin-top:6px"></div>
-</div>
 <div id="iw">
 <div class="lb">Referans görseller (opsiyonel, en fazla 3)</div>
 <div class="row"><button class="btn" id="pick" type="button">Görsel ekle</button></div>
@@ -247,11 +131,11 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--mu) 78%,t
 <div class="lb">Hedef model</div><div class="row" id="models"></div>
 <div class="lb">En-boy oranı</div><div class="row" id="ars"></div>
 </div>
-<div class="lb">Stil</div><div class="row" id="styles"></div><div class="help-panel" id="styleInfo" role="status" aria-live="polite"></div>
+<div class="lb">Stil</div><div class="row" id="styles"></div>
 <div class="lb" id="caml">Kamera eğilimi</div>
     <input type="text" id="camq" placeholder="Kamera hareketi ara (örn. arc, dolly, drone)">
-<div class="help-panel" id="camnote" role="status" aria-live="polite"></div>
     <div class="row" id="cams"></div>
+<div class="msg" id="camnote" style="margin-top:6px"></div>
 <div class="lb" id="dlgl">Diyalog</div><div class="row" id="dlg"></div>
 <div class="lb" id="musl">Müzik</div><div class="row" id="mus"></div>
 <div class="lb">Varyasyon sayısı</div><div class="row" id="counts"></div>
@@ -281,8 +165,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--mu) 78%,t
 <label for="mdl">Model adı</label>
 <input type="text" id="mdl" autocapitalize="off" spellcheck="false">
 <label for="vmdl">📷 Görsel analiz modeli (boş = ana model)</label>
-<input type="text" id="vmdl" autocapitalize="off" spellcheck="false" placeholder="Ana model kullanılacak">
-<div class="msg" id="visionModelNote" style="margin-top:6px">Görsel analizinde ana model kullanılır.</div>
+<input type="text" id="vmdl" autocapitalize="off" spellcheck="false" placeholder="örn. meta-llama/llama-4-scout-17b-16e-instruct">
 <button class="go" id="sv">Kaydet</button>
 <div class="msg" id="sm"></div>
 <div class="msg" id="help"></div>
@@ -295,7 +178,7 @@ textarea::placeholder,input::placeholder{color:color-mix(in srgb,var(--mu) 78%,t
 <div class="row" style="margin-top:8px"><button class="btn" id="csadd">Stili kaydet</button></div>
 <div class="msg" id="csm"></div>
 <div class="row" id="cslist"></div>
-<div class="msg">V3 Beta bağımsız çalışır. API anahtarları, ayarlar, karakterler ve geçmiş bu cihazın tarayıcısında saklanır; GitHub deposuna yüklenmez. iPhone’da Safari → Paylaş → Ana Ekrana Ekle ile uygulama gibi kurabilirsin. Cihazlar arasında otomatik eşitleme henüz yoktur.</div>
+<div class="msg">Anahtar yalnızca bu cihazın tarayıcısında saklanır, sadece seçtiğin sağlayıcıya gönderilir. Görsel prompt aracıyla aynı ayarları paylaşır.</div>
 </section>
 </main>
 
@@ -311,36 +194,28 @@ $("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").on
 
 var PROV=[
  {n:"Gemini (ücretsiz)",k:"gemini",m:"gemini-flash-latest",h:"Ücretsiz anahtar: aistudio.google.com/apikey adresine Google hesabınla gir, “Create API key”e dokun."},
+ {n:"Groq (ücretsiz)",k:"groq",m:"llama-3.3-70b-versatile",h:"Ücretsiz anahtar: console.groq.com/keys adresinden al. 📷 görsel analizi için vision destekli bir model yaz (örn. meta-llama/llama-4-scout-17b-16e-instruct)."},
  {n:"LM Studio (yerel)",k:"lmstudio",m:"local-model",h:"LM Studio’da Developer sekmesinden sunucuyu başlat, CORS’u aç. Model adını sunucu ekranındaki model kimliğinden kopyala. Anahtar gerekmez."},
  {n:"Claude API (ücretli)",k:"anthropic",m:"claude-sonnet-5-5",h:"Anahtar: console.anthropic.com. Kullanım ücretlidir."},
  {n:"OpenRouter",k:"openrouter",m:"openrouter/free",h:"Anahtar: openrouter.ai/keys. Varsayılan openrouter/free (Free Models Router) ücretsiz modeller arasından kendisi seçer. Belirli bir model istersen openrouter.ai/models sayfasındaki kimliği aynen yaz (ücretsiz sürümler :free ile biter)."}
 ];
-var CK="pu_cfg_v3",HK="vp_hist_v3";
+var CK="pu_cfg_v1",HK="vp_hist_v1";
 function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
-function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-function isObj(v){return !!v&&typeof v==="object"&&!Array.isArray(v)}
-var cfg=jget(CK,{p:0,keys:{},models:{}});if(!isObj(cfg))cfg={p:0,keys:{},models:{}};
-cfg.keys=isObj(cfg.keys)?cfg.keys:{};cfg.models=isObj(cfg.models)?cfg.models:{};cfg.vmodels=isObj(cfg.vmodels)?cfg.vmodels:{};cfg.urls=isObj(cfg.urls)?cfg.urls:{};
-/* Eski sağlayıcı sırasından yeni sıraya geçiş; sağlayıcı anahtarlarını ve model ayarlarını koru. */
-if(cfg.providerSchema!==2){
-  var oldP=Number.isInteger(cfg.p)?cfg.p:0,providerMap=[0,0,1,2,3];
-  cfg.p=providerMap[oldP]===undefined?0:providerMap[oldP];
-  cfg.providerSchema=2;
-  jset(CK,cfg);
-}
-if(!Number.isInteger(cfg.p)||cfg.p<0||cfg.p>=PROV.length)cfg.p=0;
-if(typeof cfg.theme!=="string")cfg.theme="Gece";if(typeof cfg.appear!=="string")cfg.appear="koyu";
+function jset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var cfg=jget(CK,{p:0,keys:{},models:{}});cfg.keys=cfg.keys||{};cfg.models=cfg.models||{};cfg.vmodels=cfg.vmodels||{};if(!(cfg.p>=0&&cfg.p<PROV.length))cfg.p=0;cfg.theme=cfg.theme||"Gece";cfg.appear=cfg.appear||"koyu";
 var hist=jget(HK,[]);if(!Array.isArray(hist))hist=[];
-hist=hist.filter(function(h){return isObj(h)&&typeof h.text==="string"}).map(function(h){h.idea=typeof h.idea==="string"?h.idea:"";h.model=typeof h.model==="string"?h.model:"";h.fr=typeof h.fr==="string"?h.fr:"";h.mo=Number.isInteger(h.mo)&&h.mo>=0&&h.mo<=3?h.mo:3;return h;});
-hist=hist.filter(function(h){return isObj(h)&&typeof h.text==="string"}).map(function(h){h.idea=typeof h.idea==="string"?h.idea:"";h.model=typeof h.model==="string"?h.model:"";h.fr=typeof h.fr==="string"?h.fr:"";h.mo=Number.isInteger(h.mo)&&h.mo>=0&&h.mo<=3?h.mo:3;return h;});
+if(!jget("vp_imported_pu",0)){
+  var oldH=jget("pu_hist_v1",[]);
+  if(Array.isArray(oldH)&&oldH.length){oldH.forEach(function(o){if(o.mo==null)o.mo=3;hist.push(o)});hist.sort(function(a,b){return parseInt(b.id)-parseInt(a.id)});jset(HK,hist.slice(0,100))}
+  jset("vp_imported_pu",1);
+}
 var THEMES={
  "Gece":{l:["#eef2f9","#fff","#131a2a","#5c6a85","#2f6fed","#d8e0ef","#fff","#b8641a","#2f8f5b","#d64545","#d63384"],d:["#070b14","#0e1522","#e9eefb","#8d99b3","#4f8cff","#1d2839","#06101f","#f5a524","#34d399","#f87171","#ff4fa3"]},
  "Gül":{l:["#faf6f3","#fff","#241a1f","#7a6a72","#e0457b","#eadfe3","#fff","#b8641a","#2f8f5b","#d64545","#8b5cf6"],d:["#17120f","#231c20","#f5ecef","#a8979f","#ff6a9c","#3a2f35","#1a0f14","#f0a85c","#6fd49b","#ff6369","#a78bfa"]},
  "Neon":{l:["#f2f5f9","#fff","#101820","#5c6b7a","#0891b2","#dbe3ea","#fff","#b8641a","#2f8f5b","#d64545","#ff4fa3"],d:["#0b0e14","#12161f","#e6f1ff","#7d8aa0","#22d3ee","#1f2733","#06121a","#f0a85c","#4cc38a","#ff6369","#ff4fa3"]},
  "Altın":{l:["#faf3e8","#fff","#2a1f14","#7a6a55","#d97706","#eadfc8","#fff","#b8641a","#2f8f5b","#d64545","#e0457b"],d:["#171208","#221a10","#f5ecd8","#a8977f","#f0a85c","#3a2f1f","#1a1206","#f5a524","#6fd49b","#ff6369","#ff8a3d"]},
  "Orman":{l:["#f2f7f3","#fff","#14201a","#5c7268","#2f8f5b","#dce8df","#fff","#b8641a","#2f8f5b","#d64545","#0891b2"],d:["#0f1712","#16211a","#e8f2ec","#8aa093","#4cc38a","#24352b","#07120c","#f0a85c","#6fd49b","#ff6369","#22d3ee"]},
- "Mor":{l:["#f5f3fa","#fff","#1d1626","#6f6480","#7c3aed","#e4def0","#fff","#b8641a","#2f8f5b","#d64545","#e0457b"],d:["#120f17","#1c1723","#efe8f5","#9a8fa8","#a78bfa","#2f2635","#120a1c","#f0a85c","#6fd49b","#ff6369","#ff4fa3"]},
- "Aurora":{l:["#f1f7fb","#ffffff","#14283a","#60798d","#0b9db4","#d9e8ef","#ffffff","#b96b16","#288b62","#c74857","#8759d5"],d:["#08111f","#111d30","#edf7ff","#91a7bd","#48c8d8","#26364d","#07131b","#ffc857","#45d6a3","#ff6b83","#c084fc"]}
+ "Mor":{l:["#f5f3fa","#fff","#1d1626","#6f6480","#7c3aed","#e4def0","#fff","#b8641a","#2f8f5b","#d64545","#e0457b"],d:["#120f17","#1c1723","#efe8f5","#9a8fa8","#a78bfa","#2f2635","#120a1c","#f0a85c","#6fd49b","#ff6369","#ff4fa3"]}
 };
 function applyTheme(){
   var name=cfg.theme||"Gece",t=THEMES[name]||THEMES["Gece"];
@@ -399,22 +274,6 @@ var CAMS=[
 ["⚠ Paralaks","Truck Left combined with Pan Right so the subject stays centered while the background slides","e","parallax",["truck","pan","slides"]],
 ["⚠ Whip pan + itme","Pan at large amplitude and fast speed (whip pan), landing into a slow Push In","e","whippush",["pan","whip","push in"]]
 ];
-
-var STYLE_HELP={"Yok": "Ek bir görsel stil uygulanmaz. Model, sahneyi seçtiğin diğer ayarlara ve yazdığın fikre göre yorumlar.", "Sinematik": "Film karesi hissi verir: bilinçli kadraj, alan derinliği, anamorfik lens etkisi, teal–turuncu renk düzenlemesi ve hafif film grenini bir araya getirir. Tek başına kamera hareketi seçmez.", "Dokümanter": "Belgesel çekimi gibi doğal ve müdahalesiz görünür. Mevcut ışık, elde kamera hissi ve poz verilmemiş anlar öne çıkar; sahne daha gerçek ve samimi durur.", "Altın saat": "Alçak ve sıcak güneş ışığı, uzun gölgeler ve yumuşak kenar parlamaları kullanır.", "Neon noir": "Karanlık, yağmurlu ve sisli şehir atmosferidir. Islak yüzeylerde camgöbeği ve fuşya neon yansımaları, derin gölgeler ve gizemli bir bilimkurgu/gerilim havası kullanır.", "Analog / VHS": "Eski analog film ve VHS kaset görünümüdür. Solmuş renkler, görüntü grenleri, ışık sızıntıları ve hafif bant izleriyle nostaljik, kusursuz olmayan bir görüntü verir.", "Moda editoryal": "Profesyonel moda dergisi çekimi hissi verir. Kontrollü stüdyo ışığı, net kumaş ve yüzey detayları, iddialı poz ve parlak, rafine bir sunum kullanır.", "Ürün reklamı": "Ürünü premium reklam filmi gibi öne çıkarır. Koyu/parlak yüzeyler, kenar ışıkları, kontrollü yansımalar ve ağır, zarif bir sunum tercih eder.", "Film noir": "Siyah-beyaz, sert ışık-gölge, panjur gölgeleri ve dumanlı 1940’lar suç filmi atmosferi oluşturur.", "Wes Anderson": "Simetrik ve merkezlenmiş kadrajlar, düz/özenle düzenlenmiş dekorlar ve pastel pembe, mint, hardal tonları kullanır. Sonuç masalsı, retro ve hafif teatral görünür.", "Gotik fantastik": "Karanlık fantastik bir dünya hissi verir. Sis, loş ışık, dramatik gölgeler, süslü mimari ve koyu kırmızı vurgularla gizemli bir atmosfer kurar.", "80’ler synthwave": "1980’ler retro-fütürist estetiğidir. Neon pembe ve camgöbeği, krom yüzeyler, geometrik ufuk çizgileri ve VHS dokusu kullanır.", "2D anime": "İki boyutlu anime çizim estetiğidir. Belirgin çizgiler, stilize yüz ifadeleri, çizilmiş arka planlar ve fotoğraf gerçekçiliği yerine illüstratif gölgelendirme kullanır.", "Ghibli": "El çizimi hissi veren, sıcak ve doğayla iç içe anime atmosferidir. Yumuşak ışık, yemyeşil çevre, sıcak renkler ve nostaljik/masalsı bir duygu öne çıkar.", "Shinkai": "Makoto Shinkai filmlerini çağrıştıran parlak ve duygusal anime estetiğidir. Ayrıntılı gökyüzü, dramatik bulutlar, ışık huzmeleri, lens parlaması ve doygun mavi-turuncu tonlar kullanır.", "3D CG": "Üç boyutlu animasyon filmi görünümüdür. Yuvarlatılmış biçimler, yumuşak global aydınlatma, canlı renkler ve belirgin karakter ifadeleri öne çıkar.", "Claymation": "Kil ve stop-motion animasyon hissidir. El yapımı minyatür setler, dokunulabilir kil yüzeyleri, hafif parmak izleri ve kare kare hareket duygusu verir.", "Suluboya": "Şeffaf boya katmanları, yumuşak renk geçişleri, birbirine akan pigmentler ve kâğıt dokusu kullanır. Hafif, organik ve resimsel görünür.", "Yağlıboya": "Belirgin fırça izleri, yoğun pigmentler, tuval dokusu ve ressamsı ışık-gölge kullanır. Görüntü fotoğraf değil, katmanlı bir tablo gibi görünür.", "Comic / pop art": "Kalın siyah çizgiler, tram noktaları ve canlı düz renklerle grafik çizgi roman görünümü oluşturur.", "Pixel art": "Görüntüyü belirgin kare piksellerle kurar. Sınırlı renk paleti ve 16-bit oyun estetiği kullanır; fotoğrafik yumuşaklık yerine piksel kümeleri belirgindir.", "Barbiecore": "Canlı pembe, fuşya ve parlak plastik yüzeylerle eğlenceli, oyuncak benzeri bir retro görünüm oluşturur.", "80’ler neon": "Neon pembe/camgöbeği, krom, geometrik ızgara ufku ve VHS dokusuyla retro-fütürist görünüm verir.", "Analog film": "35 mm film hissi, doğal gren, hafif ışık sızıntısı ve yumuşak vignette ile analog fotoğraf karakteri oluşturur.", "Minimal stüdyo": "Düz, kesintisiz pastel fon; yumuşak ve dağılmış stüdyo ışığı; sade, temiz ürün veya portre kompozisyonu kullanır.", "Vogue editoryal": "Lüks moda dergisi çekimi gibi görünür: kontrollü sert ışık, rafine parlaklık, güçlü poz ve dergi kapağını andıran düzen.", "Polaroid": "Eski anlık fotoğraf görünümüdür. Direkt flaş, hafif yumuşak netlik, solgun sıcak renkler ve 1970’ler gündelik fotoğraf havası verir.", "Noir neon": "Yağmur ve sis içindeki neon şehir estetiğidir. Koyu gölgeler ve camgöbeği/fuşya yansımalarıyla bilimkurgu-noir atmosferi oluşturur.", "Dokümanter sokak": "Poz verilmemiş sokak fotoğrafı hissi verir. Doğal ışık, spontane an, hafif hareket ve gerçekçi gren tercih eder.", "90’lar nostalji": "1990’ların kompakt/tek kullanımlık fotoğraf makinesi görünümüdür. Sert flaş, biraz taşmış renkler ve hafif kusurlu netlik kullanır.", "Y2K": "2000’lerin başı pop estetiğidir. Metalik gümüş, bebek pembesi, krom, cam ve holografik parıltılar öne çıkar.", "Cottagecore": "Kırsal ve romantik bir atmosferdir. Kır çiçekleri, keten ve dantel dokuları, doğal pencere/çayır ışığı ve yumuşak renkler kullanır.", "Dark academia": "Eski kütüphane ve akademik nostalji estetiğidir. Mum ışığı, yaşlı kitaplar, koyu ahşap, tüvit ve bordo/orman yeşili tonları öne çıkar.", "Boho / Ibiza": "Bohem sahil ve gün batımı havasıdır. Toprak, terakota ve kum tonları; doğal kumaşlar, rattan ve sıcak gün batımı ışığı kullanır.", "Yağlıboya portre": "Klasik yağlıboya portre görünümüdür. Görünür fırça darbeleri, Rembrandt tarzı yönlü ışık, yoğun pigment ve tuval dokusu kullanır.", "Anime / Ghibli": "El boyaması arka planlar, sıcak ışık, doğa ve nostaljik masalsı atmosferle yumuşak anime estetiği oluşturur.", "Makoto Shinkai": "Parlak ve ayrıntılı gökyüzü, dramatik bulutlar, ışık huzmeleri ve doygun mavi-turuncu renklerle duygusal anime sinematografisi oluşturur.", "3D Pixar": "Yuvarlak ve sevimli karakter biçimleri, yumuşak 3D ışıklandırma ve canlı renklerle aile animasyonu filmi hissi verir.", "Mavi saat": "Gün batımından hemen sonraki mavi alacakaranlığı kullanır. Soğuk mavi gökyüzü ile sıcak yapay ışıklar arasında hoş bir karşıtlık kurar.", "Pastel rüya": "Pembe, lavanta ve gök mavisi gibi yumuşak tonlar, hafif parlama ve puslu ışıkla rüya benzeri bir atmosfer verir.", "Lüks ürün": "Koyu parlak yüzey, kontrollü yansıma, keskin kenar ışığı ve sade kompozisyonla pahalı/premium ürün sunumu oluşturur."};
-var CAM_HELP={"auto": "Belirli bir kamera hareketi zorlanmaz. Model, sahneye en uygun kamera davranışını kendisi seçebilir.", "static": "Kamera tamamen sabit kalır; pan, zoom veya fiziksel hareket yapmaz. Hareket yalnızca konu ve çevrede olur. Diyalog, portre veya sakin anlar için uygundur.", "pan": "Kamera yerinde dururken yatay eksende sağa veya sola döner. Bir mekânı taramak ya da hareket eden bir konuyu kadraj içinde göstermek için kullanılır.", "tilt": "Kamera yerini değiştirmeden yukarı veya aşağı doğru bakış açısını çevirir. Bir karakteri baştan ayağa göstermek ya da yüksek bir yapıyı tanıtmak için uygundur.", "truck": "Kamera fiziksel olarak sağa veya sola kayar; yalnızca dönmez. Ön ve arka plan birbirine göre kaydığı için paralaks ve derinlik hissi oluşur.", "pedup": "Kamera açısını büyük ölçüde koruyarak fiziksel olarak yukarı yükselir. Konuyu daha yüksek bir seviyeden veya çevresiyle birlikte göstermeye yarar.", "peddn": "Kamera açısını büyük ölçüde koruyarak fiziksel olarak aşağı iner. Konuya yaklaşmadan daha alçak bir bakış seviyesine geçer.", "pushin": "Kamera fiziksel olarak konuya doğru ilerler. Konu giderek büyür ve perspektif değişir; duygusal yakınlaşma veya ayrıntıya vurgu için kullanılır.", "pullout": "Kamera fiziksel olarak konudan geriye doğru uzaklaşır. Kadraj genişler, çevre ve mekân görünür hale gelir. Kamera gerçekten geriye gittiği için perspektif ve ön/arka plan ilişkisi değişir.", "zoomin": "Kamera bulunduğu yerde kalır; lensin odak uzaklığı değişerek konu optik olarak büyütülür. Push In’den farklı olarak kameranın fiziksel konumu ve perspektif ilişkisi değişmez.", "zoomout": "Kamera yerinde sabit kalır; lens genişleyerek görüntüyü optik olarak uzaklaştırır. Pull Out’tan farklı olarak kamera geriye gitmez ve perspektif değişmez.", "arc": "Kamera konunun çevresinde kavis çizerek hareket eder. Konuyu farklı açılardan gösterir ve üç boyutlu/epik bir tanıtım hissi verir.", "track": "Kamera hareket eden konuyu takip eder; konu kadrajda yaklaşık aynı yerde tutulurken çevre akar. Yürüyüş, koşu veya araç takibi için uygundur.", "shakes": "Hafif ve küçük kamera sarsıntıları ekler. Elde çekim veya doğal hareket hissi verir; sakin sahnelerde fazla kullanılmamalıdır.", "shakel": "Belirgin ve güçlü sarsıntı oluşturur. Çarpışma, patlama veya yoğun aksiyon hissini güçlendirir; görüntüyü bilerek daha kaotik yapar.", "pov": "Kamera karakterin gözünden bakar. İzleyici sahneyi karakterin gördüğü açıdan deneyimler; birinci şahıs bakışıdır.", "rollcw": "Kamera optik ekseni etrafında saat yönünde döner; ufuk çizgisi eğilir. Dönüş, sersemlik veya stilize aksiyon etkisi yaratır.", "rollccw": "Kamera optik ekseni etrafında saat yönünün tersine döner; ufuk çizgisi ters yönde eğilir.", "drone": "Sanal drone çekimi gibi kamera havada süzülür; ileri ilerlerken yükselir ve konuyu yukarıdan/uzaktan açığa çıkarır. Geniş çevre ve ölçek göstermek için uygundur.", "aorbit": "Kamera yüksek bir hava konumundan aşağı bakarak konunun çevresinde geniş bir yay çizer. Drone orbit hissi verir; çevrenin geometrisini ve ölçeğini gösterir.", "crane": "Vinç kamerası gibi geniş bir yayla yükselir ve aynı anda yukarı doğru eğilir. Mekânı açığa çıkaran, gösterişli bir yükseliş/reveal hareketidir.", "lowarc": "Kamera yere yakın, alçak bir açıdan konunun çevresinde döner ve yukarı bakar. Karakteri güçlü, heybetli veya etkileyici göstermek için kullanılır.", "selfie": "Konu kamerayı kol mesafesinde tutuyormuş gibi önden geniş açıyla görünür. Kamera özneyle birlikte hafifçe hareket eder ve doğal elde çekim titremesi taşır.", "panexplore": "Yatay kamera taraması yavaş ve geniş bir hareketle çevreyi keşfeder. Bir odayı, manzarayı veya kalabalığı tanıtmak için kullanılır.", "whippan": "Kamera çok hızlı biçimde sağa veya sola döner; görüntü hareket bulanıklığıyla akar. Sahne/konu geçişini enerjik ve ani hissettirir.", "tiltrev": "Kamera aşağıdan yukarıya doğru eğilerek konuyu veya mekânı kademeli biçimde açığa çıkarır. Ayaklardan yüze ya da zeminden yüksek yapıya reveal için uygundur.", "pushbreath": "Konuya doğru çok küçük ve yavaş bir fiziksel yaklaşmadır. Neredeyse fark edilmeyen bu hareket sahneye hafif canlılık ve duygusal yakınlık katar.", "pushlock": "Kamera yavaşça konuya yaklaşır, hareketin sonunda sabitlenir. Yakınlaşmanın ardından güçlü ve kontrollü bir son kare sağlar.", "pullreveal": "Kamera yavaş ve belirgin biçimde geriye çekilir; başlangıçta görünmeyen çevre, mekân veya diğer ögeler ortaya çıkar. Büyük bir sahne açılımı için idealdir.", "crashzoom": "Lens çok hızlı biçimde yakınlaştırır. Ani dikkat çekme, şaşkınlık veya komedi/aksiyon vurgusu sağlar; fiziksel kamera yaklaşması değildir.", "handheld": "Elde tutulan kamera gibi küçük, düzensiz ve kontrollü sarsıntılar üretir. Gerilimli, ham ve anlık çekim hissi verir.", "povwalk": "Birinci şahıs bakışında kamera yürüyen kişinin göz hizasında ilerler. Adımlara bağlı hafif ritmik sarsıntı bulunur.", "rollswing": "Kamera önce bir yöne, sonra diğer yöne yavaşça döner. Sallanan ufuk çizgisiyle hafif baş dönmesi veya stilize hareket hissi verir.", "trackfast": "Kamera hareketli konuyu takip ederken yavaş başlayıp hızlanır. Takip planına ivme ve giderek artan enerji kazandırır.", "dollywood": "Dolly Zoom (Vertigo etkisi): Kamera fiziksel olarak geriye giderken lens yakınlaştırır; konu yaklaşık aynı boyda kalırken arka plan sıkışıyor veya esniyor gibi görünür. Deneysel ve dikkat çekici bir perspektif yanılsamasıdır.", "parallax": "Kamera yana kayarken aynı anda ters yöne pan yapar; konu merkezde kalırken arka plan kayar. Güçlü derinlik/paralaks hissi verir.", "whippush": "Hızlı whip pan hareketi, yavaş bir fiziksel yaklaşmaya bağlanır. Hızlı bir yön değişiminden sonra konuya odaklanır."};
-function renderStyleInfo(){
-  var el=$("styleInfo");if(!el)return;
-  var im=st.mo===3,list=im?STYIL:STY,idx=im?st.si:st.sy,sty=(list&&list[idx])||["Yok","","R"],name=sty[0];
-  el.textContent="";
-  var h=mk("div","help-head","Seçilen stil: "+name);el.appendChild(h);
-  var desc=STYLE_HELP[name];
-  if(!desc){
-    desc=sty[1]?"Bu özel stil, aşağıdaki görsel yönlendirmeyi prompt’a ekler: "+sty[1]:"Bu stil için ek açıklama bulunmuyor.";
-  }
-  el.appendChild(mk("div","help-text",desc));
-  if(name!=="Yok")el.appendChild(mk("div","help-extra",im?"Görsel üretiminde görüntünün renklerini, ışığını, dokusunu ve genel sanat yönünü etkiler.":"Video üretiminde sahnenin genel görünümünü, renklerini ve atmosferini etkiler; kamera hareketini ayrı olarak Kamera Eğilimi bölümünden seçebilirsin."));
-}
-
 var DLG=[["Yok",""],["English","English"],["Türkçe","Turkish"]];
 var MUS=["Müzik var","Müziksiz (N/A)"];
 var RULES={
@@ -453,11 +312,11 @@ var TT=["reference generation","keyframe completion","video editing","video cont
 var QUICK=["Kamera hareketini zenginleştir","Daha kısa yaz","Daha detaylı yaz","Müziği kaldır (N/A yap)","Ses ortamını güçlendir"];
 var QD=["Oto",3,4,5,6,8,10],QAR=["9:16","2:3","3:4","16:9","1:1"];
 var st={mo:0,k:0,d:3,sh:0,sy:0,cm:0,cmk:"auto",dl:1,mu:0,c:0,qd:0,qt:0,qf:1,qr:0,qa:0},tsel={};
-var DK="vp_draft_v3",draft=jget(DK,null),draftT=null;
+var DK="vp_draft_v1",draft=jget(DK,null),draftT=null;
 if(draft&&typeof draft==="object"){
   if(draft.st&&typeof draft.st==="object")Object.keys(draft.st).forEach(function(k){if(k!=="th"&&k!=="ap")st[k]=draft.st[k]});
   if(draft.tsel&&typeof draft.tsel==="object")tsel=draft.tsel;
-  if(draft.fields&&typeof draft.fields==="object")["idea","sp","f1","f2","rf","fixed","qs","cn","cd"].forEach(function(id){var el=$(id);if(el&&typeof draft.fields[id]==="string")el.value=draft.fields[id]});
+  if(draft.fields&&typeof draft.fields==="object")["idea","sp","f1","f2","rf","fixed","qs","cn","cd"].forEach(function(id){var el=$(id);if(el&&draft.fields[id]!=null)el.value=draft.fields[id]});
 }
 function camIndexOf(k){for(var i=0;i<CAMS.length;i++)if(CAMS[i][3]===k)return i;return -1}
 if(draft&&draft.st){
@@ -469,7 +328,7 @@ if(!(st.cm>=0&&st.cm<CAMS.length))st.cm=0;
 clampIdx("mo",MODES.length);clampIdx("k",KINDS.length);clampIdx("d",DURS.length);clampIdx("sh",SHOTS.length);clampIdx("cm",CAMS.length);clampIdx("sy",STY.length);clampIdx("dl",DLG.length);clampIdx("mu",MUS.length);clampIdx("c",COUNTS.length);clampIdx("qd",QD.length);clampIdx("qt",2);clampIdx("qf",2);clampIdx("qr",2);clampIdx("qa",QAR.length);
 st.cmk=CAMS[st.cm][3];
 function draftData(){var f={};["idea","sp","f1","f2","rf","fixed","qs","cn","cd"].forEach(function(id){var el=$(id);if(el)f[id]=el.value});return{st:st,tsel:tsel,csel:(typeof csel!=="undefined"&&csel)||{},fields:f}}
-function writeDraft(){var saved=jset(DK,draftData()),el=$("dmsg");if(el){el.textContent=saved?"Taslak kaydedildi ✓":"Taslak kaydedilemedi · tarayıcı depolama alanını kontrol et";el.className=saved?"msg ok":"msg err";clearTimeout(writeDraft._t);if(saved)writeDraft._t=setTimeout(function(){el.textContent="Otomatik kayıt açık";el.className="msg"},1800)}}
+function writeDraft(){jset(DK,draftData());var el=$("dmsg");if(el){el.textContent="Taslak kaydedildi ✓";clearTimeout(writeDraft._t);writeDraft._t=setTimeout(function(){el.textContent="Otomatik kayıt açık"},1400)}}
 function saveDraft(){clearTimeout(draftT);draftT=setTimeout(writeDraft,350)}
 ["idea","sp","f1","f2","rf","fixed","qs","cn","cd"].forEach(function(id){var el=$(id);if(el)el.addEventListener("input",saveDraft)});
 window.addEventListener("beforeunload",function(){clearTimeout(draftT);writeDraft()});
@@ -479,28 +338,14 @@ function chips(id,items,key,label,after){
   var el=$(id);el.textContent="";
   items.forEach(function(it,i){
     var b=mk("button","chip"+(st[key]===i?" on":""),label(it));
-    if(id==="themes"){
-      b.classList.add("theme-chip");
-      if(THEMES[it])b.style.setProperty("--theme-swatch",THEMES[it].d[4]);
-    }
-    if(id==="provs"){
-      var providerKey=PROV[i]&&PROV[i].k,providerColors={gemini:"#4285f4",lmstudio:"#35b779",anthropic:"#d8875d",openrouter:"#a78bfa"};
-      b.classList.add("provider-chip");
-      b.style.setProperty("--provider-accent",providerColors[providerKey]||"var(--ac)");
-    }
-    b.onclick=function(){st[key]=i;[].forEach.call(el.children,function(c,j){c.className="chip"+(j===i?" on":"");if(id==="themes")c.classList.add("theme-chip");if(id==="provs")c.classList.add("provider-chip")});if(after)after(i);saveDraft()};
+    b.onclick=function(){st[key]=i;[].forEach.call(el.children,function(c,j){c.className="chip"+(j===i?" on":"")});if(after)after(i);saveDraft()};
     el.appendChild(b);
   });
 }
 function camHint(c){var g=c&&c[2];if(g==="e")return " (experimental combination; if ambiguous, prioritize one clear primary move)";if(g==="k")return " (not an official H3 camera type; written as a combination of official types, so verify the result)";return ""}
 function camNote(){
-  var el=$("camnote");if(!el)return;var c=CAMS[st.cm];el.textContent="";if(!c)return;
-  el.appendChild(mk("div","help-head","Seçilen kamera: "+c[0]));
-  el.appendChild(mk("div","help-text",CAM_HELP[c[3]]||"Bu hareket, kamera konumunu veya bakış yönünü değiştirerek sahnenin nasıl gösterileceğini belirler."));
-  if(c[3]==="pullout")el.appendChild(mk("div","help-extra","Karıştırma: Pull Out = kamera geriye gider. Zoom Out = kamera sabit kalır, yalnızca lens uzaklaştırır."));
-  else if(c[3]==="zoomin"||c[3]==="zoomout")el.appendChild(mk("div","help-extra","Karıştırma: Zoom lensle yapılır; Push In / Pull Out ise kameranın fiziksel olarak hareket etmesidir."));
-  else if(c[2]==="e")el.appendChild(mk("span","cam-warning","⚠ Deneysel kombinasyon: Birden fazla hareket birleştirilir. Sonucu kontrol et; gerekirse daha sade bir hareket seç."));
-  else if(c[2]==="k")el.appendChild(mk("span","cam-warning","🎥 Türev hareket: Birkaç temel kamera hareketinin birleşimidir; model sonucu değişken yorumlayabilir."));
+  var el=$("camnote");if(!el)return;var c=CAMS[st.cm];
+  el.textContent=!c?"":c[2]==="e"?"⚠ Deneysel kombinasyon: H3 tek hareketi daha güvenilir uygular; çıktıyı kontrol et.":c[2]==="k"?"🎥 Türev hareket: resmî H3 tipi değil, resmî tiplerin birleşimi olarak yazıldı; çıktıyı kontrol et.":"";
 }
 function buildCams(){
   var el=$("cams");el.textContent="";
@@ -509,9 +354,8 @@ function buildCams(){
   CAMS.forEach(function(it,i){
     if(it[2]!==last){last=it[2];el.appendChild(mk("div","camg",GLAB[last]||""))}
     var b=mk("button","chip"+(st.cm===i?" on":"")+(it[2]==="e"?" exp":(it[2]==="k"?" k":"")),it[0]);
-    b.type="button";b.setAttribute("aria-pressed",st.cm===i?"true":"false");
     b.setAttribute("data-k",(it[3]+" "+(it[1]||"")+" "+(it[4]||[]).join(" ")).toLowerCase());
-    b.onclick=function(){st.cm=i;st.cmk=it[3];[].forEach.call(el.querySelectorAll("button.chip"),function(c){c.classList.remove("on");c.setAttribute("aria-pressed","false")});b.classList.add("on");b.setAttribute("aria-pressed","true");saveDraft();camNote()};
+    b.onclick=function(){st.cm=i;st.cmk=it[3];[].forEach.call(el.querySelectorAll("button.chip"),function(c){c.classList.remove("on")});b.classList.add("on");saveDraft();camNote()};
     el.appendChild(b);
   });
   camNote();filterCams();
@@ -534,7 +378,7 @@ function upd(){
   sh("kl",!r&&!q);sh("kinds",!r&&!q);sh("fr",!r&&!q&&k!=="T2VA");sh("rfw",r);
   $("f1l").textContent=k==="L2VA"?"Son kare (Picture 1) açıklaması":k==="FL2VA"?"İlk kare (Picture 1) açıklaması":"İlk kare (Picture 1) açıklaması";
   var b2=!r&&!q&&k==="FL2VA";sh("f2",b2);sh("f2l",b2);sh("im2",b2);
-  sh("qw",q);sh("qrefs",q);sh("im3",true);sh("dul",!q);sh("durs",!q);
+  sh("qw",q);sh("im3",true);sh("dul",!q);sh("durs",!q);
   $("shl").textContent=q?"Klip sayısı (plan boşsa)":"Shot sayısı";
   $("idl").textContent=q?"Ortak tanım: özne, mekan, ruh hali (her klibe uygulanır)":"Fikir (tek cümle yeterli, Türkçe olabilir)";
   $("spl").textContent=q?"Klip planı (her satır bir klip; başa süre yazabilirsin: “6 sn: …”)":"Shot planı (isteğe bağlı, her satır bir shot)";
@@ -668,7 +512,7 @@ var NEWSTY=[
 ["Dieselpunk","dieselpunk world: riveted steel and brass machinery, giant mechs and androids, smoke and steam, rust and oil-stained metal, amber industrial lighting with glowing neon accents, gritty survivalist mood.","R"],
 ["Uzay / kargo gemileri","space-opera industrial sci-fi: colossal worn cargo ships and orbital docks, weathered hull panels, lived-in used-future detail, hard sunlight against deep black space, vast scale.","R"],
 ["Yaz editoryal (doğal ışık)","high-fashion summer editorial in harsh natural sunlight: dappled leaf shadows, warm saturated colors, glossy polished finish, bold confident pose.","R"]];
-var CSK="vp_cstyles_v3",cstyles=jget(CSK,[]);if(!Array.isArray(cstyles))cstyles=[];cstyles=cstyles.filter(function(c){return isObj(c)&&typeof c.n==="string"&&c.n.trim()&&typeof c.t==="string"&&c.t.trim()&&RULES[c.f]!==undefined}).slice(0,100);
+var CSK="vp_cstyles_v1",cstyles=jget(CSK,[]);if(!Array.isArray(cstyles))cstyles=[];
 var STYV0=STY.slice(),STYIL=[];
 var STYI0b=STYI0.map(function(x){return[x[0],x[1],STYLE_FAMILY[x[0]]||"R"]});
 function styleLists(){
@@ -695,88 +539,21 @@ function buildStyles(){
   var im=st.mo===3,list=(im?STYIL:STY)||[];
   if(!(st.sy>=0&&st.sy<STY.length))st.sy=0;
   if(!(st.si>=0&&st.si<list.length))st.si=0;
-  chips("styles",list,im?"si":"sy",function(x){return x[0]},function(){refreshStyleRules();renderStyleInfo()});
-  refreshStyleRules();renderStyleInfo();
+  chips("styles",list,im?"si":"sy",function(x){return x[0]},function(){refreshStyleRules()});
+  refreshStyleRules();
 }
 if(st.si==null)st.si=0;if(st.m==null)st.m=0;if(st.a==null)st.a=0;if(st.r==null)st.r=0;if(st.hf==null)st.hf=0;if(st.cf==null)st.cf=0;
 styleLists();
 upd();
-var refImgs=[],queueImgs=[],imageLoadToken=0,queueLoadToken=0,refDbPromise=null,refsReady=false;
-function openRefDB(){
-  if(refDbPromise)return refDbPromise;
-  refDbPromise=new Promise(function(resolve,reject){
-    if(!window.indexedDB){reject(new Error("IndexedDB desteklenmiyor."));return}
-    var req=indexedDB.open("prompt_uretici_v2",1);
-    req.onupgradeneeded=function(){var db=req.result;if(!db.objectStoreNames.contains("refs"))db.createObjectStore("refs",{keyPath:"id"})};
-    req.onsuccess=function(){resolve(req.result)};req.onerror=function(){reject(req.error||new Error("Görsel deposu açılamadı."))};req.onblocked=function(){reject(new Error("Görsel deposu başka bir sekmede kullanımda."))};
-  });
-  return refDbPromise;
-}
-function persistRefCollections(){
-  return openRefDB().then(function(db){return new Promise(function(resolve,reject){
-    var tx=db.transaction("refs","readwrite");tx.objectStore("refs").put({id:"collections",images:refImgs,queue:queueImgs});
-    tx.oncomplete=function(){resolve(true)};tx.onerror=function(){reject(tx.error||new Error("Görseller kaydedilemedi."))};tx.onabort=function(){reject(tx.error||new Error("Görsel kaydı iptal edildi."))};
-  })});
-}
-function restoreRefCollections(){
-  $("pick").disabled=true;$("qpick").disabled=true;
-  openRefDB().then(function(db){return new Promise(function(resolve,reject){
-    var req=db.transaction("refs","readonly").objectStore("refs").get("collections");req.onsuccess=function(){resolve(req.result||null)};req.onerror=function(){reject(req.error||new Error("Görseller okunamadı."))};
-  })}).then(function(data){
-    if(data){refImgs=Array.isArray(data.images)?data.images.filter(validImageRef).slice(0,3):[];queueImgs=Array.isArray(data.queue)?data.queue.filter(validImageRef).slice(0,3):[];renderRefs();renderQueueRefs();
-      if(refImgs.length)$("msg").textContent=refImgs.length+" görsel referansı geri yüklendi.";
-      if(queueImgs.length)$("qrefmsg").textContent=queueImgs.length+" kuyruk referansı geri yüklendi.";
-    }
-  }).catch(function(){$("qrefmsg").textContent="Bu tarayıcıda görseller kalıcı saklanamadı; eklediklerin bu oturum boyunca kullanılabilir."})
-  .finally(function(){refsReady=true;$("pick").disabled=false;$("qpick").disabled=false});
-}
-function validImageRef(x){return isObj(x)&&x.m==="image/jpeg"&&typeof x.d==="string"&&x.d.length>0}
-function renderRefList(list,thumbId,boxId,renderAgain){
-  var box=$(thumbId);box.textContent="";
-  list.forEach(function(img,i){
-    var d=mk("div","thumb"),im=mk("img");im.src="data:"+img.m+";base64,"+img.d;im.alt="Referans "+(i+1);im.loading="lazy";
-    var x=mk("button",null,"✕");x.type="button";x.title="Kaldır";x.setAttribute("aria-label","Referans "+(i+1)+" görselini kaldır");x.onclick=function(){list.splice(i,1);renderAgain();if(refsReady)persistRefCollections().catch(function(){$("qrefmsg").textContent="Görsel kaldırıldı ancak depolama güncellenemedi."})};
+var refImgs=[];
+function renderRefs(){
+  var box=$("thumbs");box.textContent="";
+  refImgs.forEach(function(img,i){
+    var d=mk("div","thumb"),im=mk("img");im.src="data:"+img.m+";base64,"+img.d;im.alt="Referans "+(i+1);
+    var x=mk("button",null,"✕");x.type="button";x.title="Kaldır";x.onclick=function(){refImgs.splice(i,1);renderRefs()};
     d.appendChild(im);d.appendChild(x);box.appendChild(d);
   });
-  $(boxId).style.display=list.length?"":"none";
-}
-function renderRefs(){renderRefList(refImgs,"thumbs","refbox",renderRefs)}
-function renderQueueRefs(){renderRefList(queueImgs,"qthumbs","qrefbox",renderQueueRefs)}
-function readImageAsJpeg(file){
-  return new Promise(function(resolve,reject){
-    if(!file||!/^image\//i.test(file.type||"")){reject(new Error("Yalnızca görsel dosyası seçebilirsin."));return}
-    if(file.size>20*1024*1024){reject(new Error("Görsel 20 MB sınırını aşıyor."));return}
-    var url=URL.createObjectURL(file),img=new Image(),done=false;
-    function finish(err,value){if(done)return;done=true;URL.revokeObjectURL(url);err?reject(err):resolve(value)}
-    img.onload=function(){
-      try{
-        var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!w||!h)throw new Error("Görsel boyutu okunamadı.");
-        var scale=Math.min(1,1024/Math.max(w,h)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
-        var ctx=canvas.getContext("2d");if(!ctx)throw new Error("Görsel dönüştürme alanı oluşturulamadı.");
-        ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        var data=canvas.toDataURL("image/jpeg",0.85).split(",")[1];if(!data)throw new Error("Görsel JPEG biçimine dönüştürülemedi.");
-        finish(null,{m:"image/jpeg",d:data});
-      }catch(e){finish(e)}
-    };
-    img.onerror=function(){finish(new Error("Görsel okunamadı. JPG veya PNG dene."))};img.src=url;
-  });
-}
-async function addImageFiles(files,list,render,tokenName,msgId){
-  var token=tokenName==="queue"?++queueLoadToken:++imageLoadToken;
-  var room=3-list.length;if(room<=0){$(msgId).textContent="En fazla 3 referans görsel ekleyebilirsin.";return}
-  var chosen=Array.prototype.slice.call(files||[]).slice(0,room);
-  if(!chosen.length)return;
-  $(msgId).textContent="Görseller sırayla işleniyor…";
-  if((files||[]).length>room)$(msgId).textContent="İlk "+room+" görsel işlenecek (sınır 3).";
-  for(var i=0;i<chosen.length;i++){
-    if(token!==(tokenName==="queue"?queueLoadToken:imageLoadToken))return;
-    try{var converted=await readImageAsJpeg(chosen[i]);if(token!==(tokenName==="queue"?queueLoadToken:imageLoadToken))return;list.push(converted);render()}
-    catch(e){$(msgId).textContent=e.message}
-  }
-  if(token===(tokenName==="queue"?queueLoadToken:imageLoadToken)){
-    $(msgId).textContent=list.length?list.length+" referans görsel hazır.":"Geçerli görsel eklenmedi.";
-    if(refsReady)persistRefCollections().catch(function(){$(msgId).textContent+=" (kalıcı kayıt başarısız)"});
-  }
+  $("refbox").style.display=refImgs.length?"":"none";
 }
 chips("models",IMODELS,"m",function(x){return x[0]});
 chips("ars",IARS,"a",function(x){return x});
@@ -800,12 +577,26 @@ $("csadd").onclick=function(){
 };
 renderCS();
 $("pick").onclick=function(){$("file").click()};
-$("file").onchange=function(){var files=Array.prototype.slice.call(this.files||[]);this.value="";addImageFiles(files,refImgs,renderRefs,"image","msg")};
-$("rm").onclick=function(){imageLoadToken++;refImgs=[];renderRefs();$("msg").textContent="Referans görseller kaldırıldı.";if(refsReady)persistRefCollections().catch(function(){$("msg").textContent="Görseller kaldırıldı ancak depolama güncellenemedi."})};
-$("qpick").onclick=function(){$("qfile").click()};
-$("qfile").onchange=function(){var files=Array.prototype.slice.call(this.files||[]);this.value="";addImageFiles(files,queueImgs,renderQueueRefs,"queue","qrefmsg")};
-$("qrm").onclick=function(){queueLoadToken++;queueImgs=[];renderQueueRefs();$("qrefmsg").textContent="Kuyruk referans görselleri kaldırıldı.";if(refsReady)persistRefCollections().catch(function(){$("qrefmsg").textContent="Görseller kaldırıldı ancak depolama güncellenemedi."})};
-restoreRefCollections();
+$("file").onchange=function(){
+  var inp=this,files=Array.prototype.slice.call(inp.files||[]);inp.value="";
+  if(!files.length)return;
+  var room=3-refImgs.length;
+  if(room<=0){$("msg").textContent="En fazla 3 referans görsel ekleyebilirsin.";return}
+  if(files.length>room)$("msg").textContent="Sadece ilk "+room+" görsel eklendi (sınır 3).";
+  files.slice(0,room).forEach(function(f){
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var M=1024,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,M/Math.max(w,h));
+      var c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+      refImgs.push({m:"image/jpeg",d:c.toDataURL("image/jpeg",0.85).split(",")[1]});
+      renderRefs();URL.revokeObjectURL(u);
+    };
+    im.onerror=function(){$("msg").textContent="Görsel okunamadı. JPG veya PNG dene.";URL.revokeObjectURL(u)};
+    im.src=u;
+  });
+};
+$("rm").onclick=function(){refImgs=[];renderRefs()};
 var KCOL={1:"#3b82c4",2:"#3aa76d",3:"#d9822b"},KNM={1:"Video",2:"Kuyruk",3:"Görsel"};
 function kindOf(it){return it.mo===2?2:(it.mo===0||it.mo===1)?1:3}
 function nsh(){var c=$("sp").value.split("\n").filter(function(x){return x.trim()}).length;return c||SHOTS[st.sh]}
@@ -879,37 +670,12 @@ function showErr(el,prefix,e,retry){
     el.appendChild(b);
   }
 }
-function delayWithAbort(ms,signal){
-  return new Promise(function(resolve,reject){
-    if(signal.aborted){reject(new Error("Durduruldu."));return}
-    var done=false,t=setTimeout(finish,ms);
-    function finish(){if(done)return;done=true;signal.removeEventListener("abort",abort);resolve()}
-    function abort(){if(done)return;done=true;clearTimeout(t);signal.removeEventListener("abort",abort);reject(new Error("Durduruldu."))}
-    signal.addEventListener("abort",abort,{once:true});
-  });
-}
 async function llm(prompt,img,vision){
   var ctl=new AbortController();ctls.push(ctl);busyN++;stopVis();
-  var timeoutMs=vision?180000:120000;
-  var to=setTimeout(function(){ctl._timeout=true;ctl.abort()},timeoutMs);
-  try{
-    var attempt=0;
-    while(true){
-      try{return await llm0(prompt,img,ctl.signal,vision)}
-      catch(e){
-        var geminiVision=vision&&PROV[cfg.p]&&PROV[cfg.p].k==="gemini";
-        if(geminiVision&&e.httpStatus===503&&attempt<2&&!ctl.signal.aborted){
-          attempt++;
-          await delayWithAbort(attempt===1?1500:3500,ctl.signal);
-          continue;
-        }
-        if(geminiVision&&e.httpStatus===503)throw new Error("Gemini şu anda yoğun (HTTP 503). İki kez yeniden denendi ancak yanıt alınamadı. Birkaç dakika sonra tekrar dene.");
-        throw e;
-      }
-    }
-  }
-  catch(e){if(ctl._timeout)throw new Error("Görsel analiz zaman aşımına uğradı (180 sn). Daha küçük bir görselle veya daha sonra tekrar dene.");throw e}
-  finally{clearTimeout(to);busyN--;var ci=ctls.indexOf(ctl);if(ci>=0)ctls.splice(ci,1);stopVis()}
+  var to=setTimeout(function(){ctl._timeout=true;ctl.abort()},120000);
+  try{return await llm0(prompt,img,ctl.signal,vision)}
+  catch(e){if(ctl._timeout)throw new Error("Zaman aşımı (120 sn). Tekrar dene.");throw e}
+  finally{clearTimeout(to);busyN--;ctls.splice(ctls.indexOf(ctl),1);stopVis()}
 }
 async function llm0(prompt,img,signal,vision){
   var p=PROV[cfg.p],key=cfg.keys[p.k],model=(vision&&cfg.vmodels&&cfg.vmodels[p.k])||cfg.models[p.k]||p.m,imgs=arrImg(img);
@@ -917,17 +683,15 @@ async function llm0(prompt,img,signal,vision){
   var url,opt;
   if(p.k==="gemini"){
     url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent";
-    var geminiBody={contents:[{role:"user",parts:(imgs.length?imgs.map(function(x){return{inline_data:{mime_type:x.m,data:x.d}}}):[]).concat([{text:prompt}])} ]};
-    // Visual description is a simple task: use low thinking for Gemini 3/4 to reduce latency.
-    if(vision&&/^gemini-(?:3\.|4-)/.test(model)){
-      geminiBody.generationConfig={thinkingConfig:{thinkingLevel:"LOW"}};
-    }
-    opt={method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(geminiBody)};
+    opt={method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:(imgs.length?imgs.map(function(x){return{inline_data:{mime_type:x.m,data:x.d}}}):[]).concat([{text:prompt}])}]})};
   }else if(p.k==="lmstudio"){
     url=((cfg.urls&&cfg.urls[p.k])||"http://localhost:1234/v1")+"/chat/completions";
     opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(key||"lm-studio")},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}],temperature:0.8})};
   }else if(p.k==="openrouter"){
     url="https://openrouter.ai/api/v1/chat/completions";
+    opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}]})};
+  }else if(p.k==="groq"){
+    url="https://api.groq.com/openai/v1/chat/completions";
     opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}]})};
   }else{
     url="https://api.anthropic.com/v1/messages";
@@ -946,20 +710,16 @@ async function llm0(prompt,img,signal,vision){
     if(r.status===429)hm="Kota/limit aşıldı (429). Biraz bekleyip tekrar dene.";
     else if(r.status===401||r.status===403)hm="Anahtar geçersiz/yetkisiz ("+r.status+").";
     else if(r.status===404)hm="Model bulunamadı (404). Model adını kontrol et.";
-    var apiErr=new Error(hm+(m?": "+(typeof m==="string"?m:JSON.stringify(m)):""));apiErr.httpStatus=r.status;throw apiErr;
+    throw new Error(hm+(m?": "+(typeof m==="string"?m:JSON.stringify(m)):""));
   }
   var t="",cut=false;
   if(p.k==="gemini"){
-    var cd=j&&j.candidates&&j.candidates[0],ps=cd&&cd.content&&cd.content.parts||[],pf=j&&j.promptFeedback;
+    var cd=j&&j.candidates&&j.candidates[0],ps=cd&&cd.content&&cd.content.parts||[];
     t=ps.map(function(x){return x.text||""}).join("");
     cut=!!(cd&&cd.finishReason==="MAX_TOKENS");
-    if(pf&&pf.blockReason)throw new Error("Gemini görsel isteğini engelledi: "+pf.blockReason+(pf.blockReasonMessage?" — "+pf.blockReasonMessage:""));
-    if(cd&&cd.finishReason==="SAFETY")throw new Error("Gemini yanıtı güvenlik filtresine takıldı (SAFETY).");
-    if(cd&&cd.finishReason&&["STOP","MAX_TOKENS"].indexOf(cd.finishReason)<0)throw new Error("Gemini yanıtı tamamlayamadı. Bitiş nedeni: "+cd.finishReason);
-    if(!t.trim()&&cd&&cd.finishReason==="MAX_TOKENS")throw new Error("Gemini düşünme/çıktı sınırına ulaştı; kullanılabilir metin üretmedi. Görsel analiz için daha hızlı bir model seç veya tekrar dene.");
-    if(!cd&&!pf)throw new Error("Gemini API 200 döndürdü ancak candidates alanı yok. Yanıt: "+JSON.stringify(j).slice(0,900));
+    if(cd&&cd.finishReason==="SAFETY")throw new Error("Cevap güvenlik filtresine takıldı.");
   }
-  else if(p.k==="lmstudio"||p.k==="openrouter"){
+  else if(p.k==="groq"||p.k==="lmstudio"||p.k==="openrouter"){
     var ch=j&&j.choices&&j.choices[0],ct=ch&&ch.message&&ch.message.content;
     if(typeof ct!=="string"){if(Array.isArray(ct))t=ct.map(function(x){return typeof x==="string"?x:(x&&x.text)||""}).join("");else t=String(ct==null?"":ct)}
     else t=ct;
@@ -979,16 +739,7 @@ function copy(t,btn){
   function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.focus();a.select();a.setSelectionRange(0,99999);try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(a)}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
 }
-var MAX_HISTORY_ITEMS=100,MAX_HISTORY_CHARS=1500000;
-function saveH(){
-  while(hist.length>MAX_HISTORY_ITEMS)hist.pop();
-  while(hist.length>1&&JSON.stringify(hist).length>MAX_HISTORY_CHARS)hist.pop();
-  var ok=jset(HK,hist);
-  while(!ok&&hist.length>1){hist.pop();ok=jset(HK,hist)}
-  $("t2").textContent="Geçmiş ("+hist.length+")";
-  if(!ok&&$("msg"))$("msg").textContent="Geçmiş kaydedilemedi. Tarayıcı depolama alanı yetersiz.";
-  return ok;
-}
+function saveH(){if(hist.length>100)hist.length=100;jset(HK,hist);$("t2").textContent="Geçmiş ("+hist.length+")"}
 
 function card(item,inHist){
   item.text=typeof item.text==="string"?item.text:"";
@@ -1011,8 +762,20 @@ function card(item,inHist){
   };
   var nx=mk("button","btn","Sonraki sahne");
   r.appendChild(cp);r.appendChild(ed);r.appendChild(fx);r.appendChild(fv);if(kd===1)r.appendChild(nx);
+  var auditBtn=null,auditBox=null;
+  if(kd===1&&Array.isArray(item.refImgs)&&item.refImgs.length){
+    auditBtn=mk("button","btn ac","🔎 Referansa sadakati denetle");
+    auditBox=mk("div","fidelity-report");auditBox.style.display="none";
+    auditBtn.onclick=async function(){
+      if(needKey()){auditBox.style.display="";auditBox.textContent=NOKEY;return}
+      auditBtn.disabled=true;auditBtn.textContent="Denetleniyor…";auditBox.style.display="";auditBox.textContent="Referans görseller ile video promptu karşılaştırılıyor…";
+      var auditPrompt="Sen bir görsel referans sadakati denetçisisin. Aşağıdaki video promptunu ekli referans görsellerle karşılaştır. Kullanıcının açıkça istediği yeni hareketleri (ör. birinin kediyi okşaması) sadakat hatası sayma. Yalnızca görseldeki sabit kimlik, görünüş, kıyafet, nesne sayısı, nesnelerin/kişilerin konumu, ortam, ışık, renk paleti, kadraj ve perspektif açısından gerçek çelişkileri raporla. Görselde doğrulanamayan yeni ayrıntıları ayrıca 'Dayanaksız eklemeler' altında belirt; bunları kesin hata gibi sunma. Kamera hareketini kaynak tek kareden doğrulayamıyorsan 'Doğrulanamaz' de. Promptta olmayan ayrıntı uydurma. Genel puan ver ama puanın nedenini açıkla. Türkçe ve şu başlıklarla yanıtla: GENEL SADAKAT (0-10); KORUNANLAR; TUTARSIZLIKLAR (yalnızca kanıtlanabilir); DAYANAKSIZ EKLEMELER; KULLANICI TALİMATINA UYUM; DÜZELTME ÖNERİSİ. Her bulguda mümkünse prompttan kısa alıntı yap.\n\nVIDEO PROMPT:\n"+item.text;
+      try{var report=await llm(auditPrompt,item.refImgs);auditBox.textContent="Referansa Sadakat Raporu";var preR=mk("pre",null,report);auditBox.appendChild(preR);auditBtn.textContent="✓ Denetim tamamlandı";}catch(e){auditBox.textContent="Denetim yapılamadı: "+e.message;auditBtn.textContent="🔎 Yeniden denetle";}
+      auditBtn.disabled=false;
+    };r.appendChild(auditBtn);
+  }
   if(inHist){var del=mk("button","btn","Sil");del.onclick=function(){hist=hist.filter(function(h){return h.id!==item.id});saveH();renderHist()};r.appendChild(del)}
-  d.appendChild(r);
+  d.appendChild(r);if(auditBox)d.appendChild(auditBox);
   var qc=mk("div","row");qc.style.marginTop="8px";
   function renderQC(){
     qc.textContent="";
@@ -1055,16 +818,12 @@ function card(item,inHist){
   async function apply(cmd){
     cmd=(cmd||inp.value).trim();if(!cmd)return;
     ap.disabled=fx.disabled=true;ms.textContent="Düzenleniyor…";
-    var queueWithFrames=item.mo===2&&!!item.fr;
-    var p=(kindOf(item)===3?"Here is an image-generation prompt (":"Here is a MiniMax H3 video prompt (")+item.model+"):\n\n"+item.text+
-      (queueWithFrames?"\n\n#####\n\n"+item.fr:"")+"\n\nRewrite it applying this instruction (the user may write in Turkish): "+cmd+
-      (item.mo===2?(queueWithFrames?QKEEP+"\n\nBecause start-frame prompts are included, return the revised clip paragraphs first, then a line containing only ##### and then the revised start-frame paragraphs. Keep both lists in the same order and preserve the same number of clips and frames.":QKEEP):kindOf(item)===3?"\n\nKeep the same structure and length. Change only what the instruction implies. Output ONLY the revised prompt, no preface.":"\n\nKeep the exact format: the first alignment line if present, all field names, [Shot N] and 'At MM:SS.mmm' timing, (Sx) IDs, <d>[Language] ...</d> tags, reference labels. Keep the video duration of "+(item.dur!=null?item.dur+" seconds":"the original duration")+". Change only what the instruction implies. Output ONLY the revised prompt, no preface.");
+    var p=(kindOf(item)===3?"Here is an image-generation prompt (":"Here is a MiniMax H3 video prompt (")+item.model+"):\n\n"+item.text+"\n\nRewrite it applying this instruction (the user may write in Turkish): "+cmd+
+      (item.mo===2?QKEEP:kindOf(item)===3?"\n\nKeep the same structure and length. Change only what the instruction implies. Output ONLY the revised prompt, no preface.":"\n\nKeep the exact format: the first alignment line if present, all field names, [Shot N] and 'At MM:SS.mmm' timing, (Sx) IDs, <d>[Language] ...</d> tags, reference labels. Keep the video duration of "+(item.dur!=null?item.dur+" seconds":"the original duration")+". Change only what the instruction implies. Output ONLY the revised prompt, no preface.");
     try{
       var t=(await llm(p)).trim();
-      if(queueWithFrames){var revised=parseQueueRewrite(t);item.text=revised.text;item.fr=revised.fr}
-      else item.text=t;
-      pre.textContent=item.text;renderFR();
-      for(var i=0;i<hist.length;i++){if(hist[i].id===item.id){hist[i].text=item.text;hist[i].fr=item.fr||""}}
+      item.text=t;pre.textContent=t;
+      for(var i=0;i<hist.length;i++){if(hist[i].id===item.id)hist[i].text=t}
       saveH();inp.value="";ms.textContent="Güncellendi.";showL();
     }catch(e){showErr(ms,"Hata: ",e,function(){apply(cmd)})}
     ap.disabled=fx.disabled=false;
@@ -1078,7 +837,7 @@ function card(item,inHist){
       var t=await llm("Here is a video prompt:\n\n"+item.text+"\n\nDescribe the very last frame of the resulting video in 2-4 plain English sentences: subjects (appearance, clothing, pose, expression), position, setting, lighting, framing, visual style, so a continuation scene can start from it. Output only the description.");
       st.mo=0;st.k=1;
       chips("modes",MODES,"mo",function(x){return x},upd);chips("kinds",KINDS,"k",function(x){return x[1]},upd);upd();
-      $("f1").value=t.trim();$("idea").value="";$("sp").value="";tab(1);saveDraft();
+      $("f1").value=t.trim();$("idea").value="";tab(1);saveDraft();
       $("msg").textContent="Önceki sahnenin son karesi, yeni sahnenin ilk karesi (I2VA) olarak dolduruldu. Yeni sahne fikrini yaz.";
       $("idea").focus();window.scrollTo(0,0);
     }catch(e){showErr(ms,"Hata: ",e,function(){nx.onclick()});box.className="edit open"}
@@ -1086,17 +845,18 @@ function card(item,inHist){
   };
   return d;
 }
-var histShown=25,HIST_PAGE_SIZE=25;
 function renderHist(){
   var l=$("hl");l.textContent="";
   if(!hist.length){l.appendChild(mk("div","msg","Henüz kayıtlı prompt yok."));return}
-  var fav=st.hf===4,want=[0,3,1,2,0][st.hf];
-  var filtered=hist.filter(function(h){if(fav&&!h.fav)return false;if(!fav&&want&&kindOf(h)!==want)return false;return true});
-  if(!filtered.length){l.appendChild(mk("div","msg",fav?"Favori kayıt yok.":"Bu türde kayıt yok."));return}
-  filtered.slice(0,histShown).forEach(function(h){l.appendChild(card(h,true))});
-  if(filtered.length>histShown){var more=mk("button","btn ac","Daha fazla göster · "+Math.min(HIST_PAGE_SIZE,filtered.length-histShown)+" kayıt");more.style.marginTop="12px";more.onclick=function(){histShown+=HIST_PAGE_SIZE;renderHist()};l.appendChild(more)}
+  var fav=st.hf===4,want=[0,3,1,2,0][st.hf],shown=0;
+  hist.forEach(function(h){
+    if(fav&&!h.fav)return;
+    if(!fav&&want&&kindOf(h)!==want)return;
+    shown++;l.appendChild(card(h,true));
+  });
+  if(!shown)l.appendChild(mk("div","msg",fav?"Favori kayıt yok.":"Bu türde kayıt yok."));
 }
-chips("hf",["Hepsi","🟧 Görsel","🟦 Video","🟩 Kuyruk","⭐ Favoriler"],"hf",function(x){return x},function(){histShown=HIST_PAGE_SIZE;renderHist()});
+chips("hf",["Hepsi","🟧 Görsel","🟦 Video","🟩 Kuyruk","⭐ Favoriler"],"hf",function(x){return x},renderHist);
 $("clr").onclick=function(){
   var b=$("clr");
   if(b.dataset.s==="1"){hist=[];saveH();renderHist();b.dataset.s="";b.textContent="Geçmişi temizle";return}
@@ -1105,17 +865,11 @@ $("clr").onclick=function(){
 };
 $("t2").textContent="Geçmiş ("+hist.length+")";
 
-function updateVisionModelNote(){
-  var p=PROV[cfg.p],main=($("mdl").value||p.m).trim()||p.m,override=($("vmdl").value||"").trim();
-  var chosen=override||main,el=$("visionModelNote");
-  if(el)el.textContent="Görsel analizinde kullanılacak model: "+chosen+(override?" (özel görsel model alanı ana modelin önüne geçer).":" (ana model). ");
-}
 function showProv(){
   var p=PROV[cfg.p];
   $("key").value=cfg.keys[p.k]||"";
   $("mdl").value=cfg.models[p.k]||p.m;
   $("vmdl").value=cfg.vmodels[p.k]||"";
-  updateVisionModelNote();
   $("help").textContent=p.h;
   var loc=p.k==="lmstudio";
   $("url").value=(cfg.urls&&cfg.urls[p.k])||"http://localhost:1234/v1";
@@ -1124,7 +878,6 @@ function showProv(){
 chips("provs",PROV,"p_dummy",function(x){return x.n},function(i){cfg.p=i;showProv();jset(CK,cfg)});
 (function(){[].forEach.call($("provs").children,function(c,j){c.className="chip"+(j===cfg.p?" on":"")})})();
 showProv();
-["mdl","vmdl"].forEach(function(id){$(id).addEventListener("input",updateVisionModelNote)});
 st.th=Math.max(0,Object.keys(THEMES).indexOf(cfg.theme||"Gece"));
 st.ap=["oto","acik","koyu"].indexOf(cfg.appear||"koyu");if(st.ap<0)st.ap=2;
 chips("themes",Object.keys(THEMES),"th",function(x){return x},function(i){cfg.theme=Object.keys(THEMES)[i];jset(CK,cfg);applyTheme()});
@@ -1140,16 +893,26 @@ $("sv").onclick=function(){
 
 function pick(cb,btn){
   var i=document.createElement("input");i.type="file";i.accept="image/*";
-  i.onchange=async function(){
-    var f=i.files&&i.files[0];if(!f)return;
+  i.onchange=function(){
+    var f=i.files[0];if(!f)return;
     if(needKey()){msg.textContent=NOKEY;return}
-    var original=btn.textContent;btn.textContent="Analiz ediliyor…";btn.disabled=true;
-    var p=PROV[cfg.p],visionModel=(cfg.vmodels&&cfg.vmodels[p.k])||cfg.models[p.k]||p.m;
-    var desc="Describe this image for a video prompt in 2-4 plain English sentences: subjects (age range, hair, clothing, expression), setting, composition and framing, lighting, color palette, visual style. Output only the description.";
-    msg.className="msg";msg.textContent="Görsel analiz ediliyor · "+visionModel+". Model yanıtı bekleniyor…";
-    try{var imgObj=await readImageAsJpeg(f);var t=await llm(desc,imgObj,true);cb(t.trim());saveDraft();msg.className="msg ok";msg.textContent="Görsel analizi tamamlandı · "+visionModel}
-    catch(e){showErr(msg,"Görsel analizi hatası: ",e)}
-    finally{btn.textContent=original;btn.disabled=false}
+    var o=btn.textContent;btn.textContent="Analiz ediliyor…";btn.disabled=true;
+    var u=URL.createObjectURL(f),im=new Image();
+    im.onload=function(){
+      var s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");
+      c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+      c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      var imgObj={m:"image/jpeg",d:c.toDataURL("image/jpeg",0.85).split(",")[1]};
+      var desc="Describe this image for a video prompt in 2-4 plain English sentences: subjects (age range, hair, clothing, expression), setting, composition and framing, lighting, color palette, visual style. Output only the description.";
+      async function run(){
+        try{var t=await llm(desc,imgObj,true);cb(t.trim());saveDraft();msg.textContent=""}
+        catch(e){showErr(msg,"Görsel analizi hatası: ",e,function(){run()})}
+        btn.textContent=o;btn.disabled=false;
+      }
+      run();
+    };
+    im.onerror=function(){msg.textContent="Görsel açılamadı.";btn.textContent=o;btn.disabled=false};
+    im.src=u;
   };
   document.body.appendChild(i);
   var done=function(){if(i.parentNode)i.parentNode.removeChild(i)};
@@ -1165,10 +928,10 @@ $("im3").onclick=function(){pick(function(t){$("idea").value=t},$("im3"))};
   var b=mk("button","chip q","📷 Görselden Subject ekle");$("rb").appendChild(b);
   b.onclick=function(){pick(function(t){var v=$("rf").value.replace(/\s+$/,"");$("rf").value=(v?v+"\n":"")+"Subject: "+t},b)};
 })();
-var CHK="vp_chars_v3",chars=jget(CHK,[]),csel={};
-if(!Array.isArray(chars))chars=[];chars=chars.filter(function(c){return isObj(c)&&typeof c.n==="string"&&c.n.trim()&&typeof c.d==="string"&&c.d.trim()}).slice(0,200);
-if(draft&&isObj(draft.csel))csel=draft.csel;
-if(!chars.length&&!jget("vp_seed_v3",0)){chars.push({n:"Elif (örnek)",d:"28 yaşında, kızıl saçlı, mavi hırka, çilli; sakin, sıcak ve hafif nefesli bir ses tonu"});jset(CHK,chars);jset("vp_seed_v3",1)}
+var CHK="vp_chars_v1",chars=jget(CHK,[]),csel={};
+if(!Array.isArray(chars))chars=[];
+if(draft&&draft.csel&&typeof draft.csel==="object")csel=draft.csel;
+if(!chars.length&&!jget("vp_seed_v1",0)){chars.push({n:"Elif (örnek)",d:"28 yaşında, kızıl saçlı, mavi hırka, çilli; sakin, sıcak ve hafif nefesli bir ses tonu"});jset(CHK,chars);jset("vp_seed_v1",1)}
 function renderChars(){
   var el=$("chs");el.textContent="";
   if(!chars.length)el.appendChild(mk("div","msg","Henüz karakter yok. Aşağıdan kaydet."));
@@ -1187,21 +950,6 @@ $("cdl").onclick=function(){chars=chars.filter(function(c,i){return !csel[i]});j
 renderChars();
 
 function split(text){return text.split(/^[ \t]*={3,}[ \t]*$/m).map(function(s){return s.trim()}).filter(Boolean)}
-function cleanQueueParagraphs(txt){
-  return (txt||"").replace(/\r/g,"").split(/\n\s*\n/).map(function(x){return x.replace(/^\s*(?:clip|shot|klip|frame|kare)\s*\d+\s*[:.\-–)]\s*/i,"").replace(/[ \t]*\n[ \t]*/g," ").trim()}).filter(Boolean);
-}
-function cleanQueueFrames(txt){
-  var blocks=cleanQueueParagraphs(txt);if(blocks.length>1)return blocks;
-  var lines=(txt||"").replace(/\r/g,"").split(/\n/).map(function(x){return x.replace(/^\s*(?:frame|kare)\s*\d+\s*[:.\-–)]\s*/i,"").trim()}).filter(Boolean);
-  return lines.length?lines:blocks;
-}
-function parseQueueRewrite(txt){
-  var parts=(txt||"").replace(/\r/g,"").split(/^[ \t]*#{3,}[ \t]*$/m);
-  if(parts.length<2)throw new Error("Video ve kare promptları ayrılamadı. Düzenleme çıktısında ##### ayırıcısı eksik; önceki içerik korundu.");
-  var clips=cleanQueueParagraphs(parts[0]),frames=cleanQueueFrames(parts.slice(1).join("\n#####\n"));
-  if(!clips.length||!frames.length||clips.length!==frames.length)throw new Error("Düzenlenen klip ve kare sayıları eşleşmiyor. Önceki içerik korundu.");
-  return{text:clips.join("\n\n"),fr:frames.join("\n\n")};
-}
 var go=$("go"),msg=$("msg");
 async function goImage(){
   var idea=$("idea").value.trim();
@@ -1225,9 +973,10 @@ async function goImage(){
     var raw=await llm(prompt,refImgs.length?refImgs:null);
     var items=split(raw).map(function(p,k){return{id:Date.now()+"-"+k,text:p,idea:idea+(refImgs.length?" (+görsel)":""),model:mdl[0]+" · "+sty[0],mo:3,dur:null}});
     items.slice().reverse().forEach(function(it){hist.unshift(it)});
+    saveH();
     var out=$("out");out.textContent="";
     items.forEach(function(it){out.appendChild(card(it,false))});
-    msg.textContent=saveH()?"Hazır ve geçmişe kaydedildi.":"Prompt hazır; ancak geçmiş tarayıcıya kaydedilemedi.";
+    msg.textContent="Hazır ve geçmişe kaydedildi.";
   }catch(e){
     showErr(msg,"Hata: ",e,goImage);
   }
@@ -1245,7 +994,8 @@ async function goQueue(){
   var cht=chars.filter(function(c,i){return csel[i]}).map(function(c){return c.n+": "+c.d}).join("\n");
   var fon=st.qf===1,far=QAR[st.qa];
   var frameRules="Start-frame prompts: after the clips, also write one Krea 2 start-frame image prompt for each clip, same order and same count. Krea 2 only reads a reference image as direction and then generates a fresh image, so each frame prompt must describe the whole target frame itself. Write every frame prompt by the following guide, which replaces any other ordering:\n"+SYSK+"\nAdditional frame rules: reuse the exact identity and clothing wording from the clip; the frame is the frozen first moment of the clip, so describe the pose, not motion, with no camera-movement words, sound or duration; state the aspect ratio in words, e.g. 'vertical "+far+" composition'. No labels. "+
-    (queueImgs.length?(st.qr===0?"Reference role: the attached reference images are people or objects that supply identity. Refer to the subject as 'the person from the reference image' once, then describe the same visible hair, face and outfit; setting, pose and framing come from the clip prompt.":"Reference role: the first attached reference image is the main subject or landscape; later images are people or objects to place in it. Keep the first image's scene elements and describe the new framing, pose and placement."):"No reference images are attached. Do not refer to a reference image; establish the entire frame from the clip description.");
+    (st.qr===0?"Reference role: the attached reference image(s) are people or objects that supply identity. Refer to the subject as 'the person from the reference image' once, then still describe hair, face and outfit with the same wording as the reference; the setting, pose and framing come entirely from the prompt."
+    :"Reference role: the first reference image is the main subject or landscape (the scene to keep) and any later images are people or objects to place in it. Refer to 'the scene from the first reference image' and keep its described elements identical; the prompt states only the new framing, pose and placement.");
   var lines=plan.map(function(c,i){
     var d=c.d!=null?c.d:(typeof qd==="number"?qd:null);
     return (i+1)+") duration: "+(d!=null?d+" seconds":"free, choose 3 to 10 seconds that fits the action")+" - "+(c.t||"you decide the action");
@@ -1262,7 +1012,6 @@ async function goQueue(){
     "\nMusic: "+(st.mu===1?"do not mention any music.":"mention fitting background music briefly at the end of the sound part.")+
     (cht?"\nRecurring characters (copy each description identically in every clip where they appear):\n"+cht:"")+
     (fixed?"\nAlways respect these fixed rules naturally: "+fixed:"")+
-    (queueImgs.length?"\n\nReference image role: "+(st.qr===0?"all supplied images define people or objects and their identity.":"the first supplied image defines the main subject or environment; subsequent images define people or objects to insert."):"")+
     (fon?"\n\n"+frameRules:"")+
     "\n\nShared description for every clip (may be Turkish): "+(idea||"(none, follow the clip plan)")+
     "\n\nWrite "+n+" distinct variation(s) of the whole queue (vary setting details, action or camera while keeping the idea). "+(fon?"Output the clip paragraphs first, then a line containing only #####, then the start-frame prompts in the same order. Output nothing else.":"Output ONLY the paragraphs.")+" If more than one variation, separate the variations with a line containing only =====. The ##### line and the frame prompts belong inside each variation.";
@@ -1270,18 +1019,26 @@ async function goQueue(){
   var t0=Date.now(),tm=setInterval(function(){msg.textContent="Üretiliyor… "+Math.round((Date.now()-t0)/1000)+" sn"},500);
   msg.textContent="Üretiliyor…";
   try{
-    var refInstruction=queueImgs.length?"\n\nREFERENCE IMAGES ATTACHED ("+queueImgs.length+"). Use the images in the supplied order. Preserve visible identity, clothing, objects and scene details according to the selected reference role. Do not claim a reference image is attached when it is not.":"";
-    var parts=split(await llm(prompt+refInstruction,queueImgs.length?queueImgs:null));
+    var parts=split(await llm(prompt));
+    var cleanP=function(txt){return txt.replace(/\r/g,"").split(/\n\s*\n/).map(function(x){return x.replace(/^\s*(?:clip|shot|klip|frame|kare)\s*\d+\s*[:.\-–)]\s*/i,"").replace(/[ \t]*\n[ \t]*/g," ").trim()}).filter(Boolean)};
+    /* Kare promptları: önce boş-satır bloklarına böl; tek blok kaldıysa her satırı ayrı kareye ayır
+       (model kareleri boş satırsız alt alta yazabilir) */
+    var cleanF=function(txt){
+      var blk=cleanP(txt);
+      if(blk.length>1)return blk;
+      var per=txt.replace(/\r/g,"").split(/\n/).map(function(x){return x.replace(/^\s*(?:frame|kare)\s*\d+\s*[:.\-–)]\s*/i,"").trim()}).filter(Boolean);
+      return per.length?per:blk;
+    };
     var items=parts.map(function(p,i){
-      var hv=p.split(/^[ \t]*#{3,}[ \t]*$/m),paras=cleanQueueParagraphs(hv[0]),frs=hv[1]?cleanQueueFrames(hv[1]):[];
+      var hv=p.split(/^[ \t]*#{3,}[ \t]*$/m),paras=cleanP(hv[0]),frs=hv[1]?cleanF(hv[1]):[];
       return{id:Date.now()+"-"+i,text:paras.join("\n\n"),fr:frs.join("\n\n"),idea:idea||plan.length+" klip",model:"Kuyruk · "+paras.length+" klip"+(frs.length?" + kare":"")+(sty[1]?" · "+sty[0]:""),mo:2,dur:null,cam:camLbl,camk:camKw};
     });
     var bad=fon&&items.some(function(it){return it.fr.split(/\n\s*\n/).filter(Boolean).length!==it.text.split(/\n\s*\n/).length});
     items.slice().reverse().forEach(function(it){hist.unshift(it)});
+    saveH();
     var out=$("out");out.textContent="";
     items.forEach(function(it){out.appendChild(card(it,false))});
-    var stored=saveH();
-    msg.textContent=bad?"Hazır, ama kare sayısı klip sayısıyla uyuşmuyor. Gerekirse yeniden üret.":(stored?"Hazır ve geçmişe kaydedildi.":"Prompt hazır; ancak geçmiş tarayıcıya kaydedilemedi.");
+    msg.textContent=bad?"Hazır, ama kare sayısı klip sayısıyla uyuşmuyor. Gerekirse yeniden üret.":"Hazır ve geçmişe kaydedildi.";
   }catch(e){
     showErr(msg,"Hata: ",e,goQueue);
   }
@@ -1323,11 +1080,13 @@ go.onclick=async function(){
   try{
     var parts=split(await llm(prompt));
     var lab=ref?"Referans":"Base · "+k;
-    var items=parts.map(function(p,i){return{id:Date.now()+"-"+i,text:(ins?ins+"\n\n":"")+p,idea:idea,model:lab+" · "+dur+" sn"+(sty[1]?" · "+sty[0]:""),mo:mo,dur:dur,cam:camLbl,camk:camKw}});
+    var auditRefs=ref?refImgs.map(function(x){return{m:x.m,d:x.d}}):[];
+    var items=parts.map(function(p,i){return{id:Date.now()+"-"+i,text:(ins?ins+"\n\n":"")+p,idea:idea,model:lab+" · "+dur+" sn"+(sty[1]?" · "+sty[0]:""),mo:mo,dur:dur,cam:camLbl,camk:camKw,refImgs:auditRefs}});
     items.slice().reverse().forEach(function(it){hist.unshift(it)});
+    saveH();
     var out=$("out");out.textContent="";
     items.forEach(function(it){out.appendChild(card(it,false))});
-    msg.textContent=saveH()?"Hazır ve geçmişe kaydedildi.":"Prompt hazır; ancak geçmiş tarayıcıya kaydedilemedi.";
+    msg.textContent="Hazır ve geçmişe kaydedildi.";
   }catch(e){
     showErr(msg,"Hata: ",e,function(){go.onclick()});
   }
@@ -1336,9 +1095,6 @@ go.onclick=async function(){
 $("stop").onclick=stopAll;
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&busyN>0)stopAll()});
 })();
-</script>
-<script>
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("PWA çevrimdışı önbelleği kaydedilemedi",e)})})}
 </script>
 </body>
 </html>
