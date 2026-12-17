@@ -328,8 +328,7 @@ var PROV=[
  {n:"Gemini (ücretsiz)",k:"gemini",m:"gemini-flash-latest",h:"Ücretsiz anahtar: aistudio.google.com/apikey adresine Google hesabınla gir, “Create API key”e dokun."},
  {n:"LM Studio (yerel)",k:"lmstudio",m:"local-model",h:"LM Studio’da Developer sekmesinden sunucuyu başlat, CORS’u aç. Model adını sunucu ekranındaki model kimliğinden kopyala. Anahtar gerekmez."},
  {n:"Claude API (ücretli)",k:"anthropic",m:"claude-sonnet-5-5",h:"Anahtar: console.anthropic.com. Kullanım ücretlidir."},
- {n:"OpenRouter",k:"openrouter",m:"openrouter/free",h:"Anahtar: openrouter.ai/keys. Varsayılan openrouter/free (Free Models Router) ücretsiz modeller arasından kendisi seçer. Belirli bir model istersen openrouter.ai/models sayfasındaki kimliği aynen yaz (ücretsiz sürümler :free ile biter)."},
- {n:"EVREN LLM",k:"evren",m:"auto",h:"EVREN LLM API: https://evren.ssyz.org.tr/llm/models · API anahtarı: EVREN panelindeki /api-keys sayfasından oluşturulur. Kullanım şartlarını ilk çağrıdan önce panelden okuyup kabul etmelisin. Metin üretimi için model: auto. Görsel analiz/sadakat kontrolü için Görsel analiz modeli alanına qwen3-vl-30b yazılır. Alternatif görsel modeller: gemma-4-31b veya qwen3.8-flash-next. Model kimlikleri hesabındaki katalogda bulunmalıdır."}
+ {n:"OpenRouter",k:"openrouter",m:"openrouter/free",h:"Anahtar: openrouter.ai/keys. Varsayılan openrouter/free (Free Models Router) ücretsiz modeller arasından kendisi seçer. Belirli bir model istersen openrouter.ai/models sayfasındaki kimliği aynen yaz (ücretsiz sürümler :free ile biter)."}
 ];
 var CK="pu_cfg_v3",HK="vp_hist_v3";
 function jget(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
@@ -975,10 +974,6 @@ async function llm0(prompt,img,signal,vision){
   }else if(p.k==="openrouter"){
     url="https://openrouter.ai/api/v1/chat/completions";
     opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}]})};
-  }else if(p.k==="evren"){
-    url="https://evren-llmapi.ssyz.org.tr/v1/chat/completions";
-    // EVREN, OpenAI Chat Completions uyumlu. DeepSeek/Qwen akıl yürütme modelleri için 4096 token bütçesi önerilir.
-    opt={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:model,messages:[{role:"user",content:msgc(prompt,img)}],max_tokens:4096})};
   }else{
     url="https://api.anthropic.com/v1/messages";
     opt={method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:model,max_tokens:6000,messages:[{role:"user",content:imgs.length?imgs.map(function(x){return{type:"image",source:{type:"base64",media_type:x.m,data:x.d}}}).concat([{type:"text",text:prompt}]):prompt}]})};
@@ -987,17 +982,14 @@ async function llm0(prompt,img,signal,vision){
   opt.signal=signal;
   try{r=await fetch(url,opt)}catch(e){
     if(signal.aborted||e.name==="AbortError")throw new Error("Durduruldu.");
-    throw new Error(p.k==="lmstudio"?"Sunucuya ulaşılamadı. LM Studio sunucusu açık mı, CORS açık mı, adres doğru mu?":(p.k==="evren"?"EVREN bağlantısı kurulamadı. Ağ bağlantısını kontrol et; tarayıcı CORS engeli varsa servis tarafında GitHub Pages alan adına izin verilmesi gerekir. Ayrıntı: "+e.message:"Bağlantı hatası: "+e.message));
+    throw new Error(p.k==="lmstudio"?"Sunucuya ulaşılamadı. LM Studio sunucusu açık mı, CORS açık mı, adres doğru mu?":"Bağlantı hatası: "+e.message);
   }
   try{j=await r.json()}catch(e){}
   if(signal.aborted)throw new Error("Durduruldu.");
   if(!r.ok){
     var m=j&&(j.error&&(j.error.message||j.error)||j.message)||"",hm="HTTP "+r.status;
     if(r.status===429)hm="Kota/limit aşıldı (429). Biraz bekleyip tekrar dene.";
-    else if(r.status===401||r.status===403){
-      if(p.k==="evren"&&JSON.stringify(j||{}).indexOf("terms_not_accepted")>=0)hm="EVREN kullanım şartları henüz kabul edilmemiş. EVREN panelinde LLM API kullanım şartlarını okuyup onayla; ardından tekrar dene.";
-      else hm="Anahtar geçersiz/yetkisiz ("+r.status+").";
-    }
+    else if(r.status===401||r.status===403)hm="Anahtar geçersiz/yetkisiz ("+r.status+").";
     else if(r.status===404)hm="Model bulunamadı (404). Model adını kontrol et.";
     var apiErr=new Error(hm+(m?": "+(typeof m==="string"?m:JSON.stringify(m)):""));apiErr.httpStatus=r.status;throw apiErr;
   }
@@ -1012,7 +1004,7 @@ async function llm0(prompt,img,signal,vision){
     if(!t.trim()&&cd&&cd.finishReason==="MAX_TOKENS")throw new Error("Gemini düşünme/çıktı sınırına ulaştı; kullanılabilir metin üretmedi. Görsel analiz için daha hızlı bir model seç veya tekrar dene.");
     if(!cd&&!pf)throw new Error("Gemini API 200 döndürdü ancak candidates alanı yok. Yanıt: "+JSON.stringify(j).slice(0,900));
   }
-  else if(p.k==="lmstudio"||p.k==="openrouter"||p.k==="evren"){
+  else if(p.k==="lmstudio"||p.k==="openrouter"){
     var ch=j&&j.choices&&j.choices[0],ct=ch&&ch.message&&ch.message.content;
     if(typeof ct!=="string"){if(Array.isArray(ct))t=ct.map(function(x){return typeof x==="string"?x:(x&&x.text)||""}).join("");else t=String(ct==null?"":ct)}
     else t=ct;
@@ -1244,7 +1236,7 @@ function showProv(){
   var p=PROV[cfg.p];
   $("key").value=cfg.keys[p.k]||"";
   $("mdl").value=cfg.models[p.k]||p.m;
-  $("vmdl").value=cfg.vmodels[p.k]||(p.k==="evren"?"qwen3-vl-30b":"");
+  $("vmdl").value=cfg.vmodels[p.k]||"";
   updateVisionModelNote();
   $("help").textContent=p.h;
   var loc=p.k==="lmstudio";
